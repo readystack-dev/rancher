@@ -1,0 +1,231 @@
+{
+  "binaries_from_source": [
+    {
+      "main_pkg": ".",
+      "name": "rancher",
+      "out": "/usr/bin/rancher",
+      "symlinks": [
+        "reset-password",
+        "ensure-default-admin"
+      ]
+    },
+    {
+      "cgo": 1,
+      "main_pkg": "./cmd/server",
+      "name": "k3s",
+      "out": "/usr/bin/k3s",
+      "ref": "v1.36.6+k3s1",
+      "repo": "https://github.com/k3s-io/k3s",
+      "symlinks": [
+        "containerd",
+        "crictl",
+        "ctr",
+        "k3s-agent",
+        "k3s-etcd-snapshot",
+        "k3s-server",
+        "kubectl"
+      ]
+    },
+    {
+      "cgo": 1,
+      "name": "containerd-shim-runc-v2",
+      "out": "/usr/bin/containerd-shim-runc-v2",
+      "ref": "v2.3.7-k3s1.36",
+      "repo": "https://github.com/k3s-io/containerd"
+    },
+    {
+      "cgo": 1,
+      "name": "runc",
+      "out": "/usr/bin/runc",
+      "ref": "v1.4.4",
+      "repo": "https://github.com/opencontainers/runc"
+    },
+    {
+      "name": "cni",
+      "out": "/usr/bin/cni",
+      "ref": "v1.9.1-k3s1",
+      "repo": "https://github.com/rancher/plugins",
+      "symlinks": [
+        "bandwidth",
+        "bridge",
+        "firewall",
+        "flannel",
+        "host-local",
+        "loopback",
+        "portmap"
+      ]
+    },
+    {
+      "name": "etcdctl",
+      "out": "/usr/bin/etcdctl",
+      "ref": "v3.6.15",
+      "repo": "https://github.com/etcd-io/etcd"
+    },
+    {
+      "name": "rancher-machine",
+      "out": "/usr/bin/rancher-machine",
+      "ref": "v0.15.0-rancher145.4",
+      "repo": "https://github.com/rancher/machine"
+    },
+    {
+      "name": "docker-machine-driver-linode",
+      "out": "/opt/drivers/management-state/bin/docker-machine-driver-linode",
+      "ref": "v0.1.16",
+      "repo": "https://github.com/linode/docker-machine-driver-linode"
+    },
+    {
+      "name": "docker-machine-driver-harvester",
+      "out": "/opt/drivers/management-state/bin/docker-machine-driver-harvester",
+      "ref": "v1.1.2",
+      "repo": "https://github.com/harvester/docker-machine-driver-harvester"
+    },
+    {
+      "name": "rancher-system-agent",
+      "out": "/usr/share/rancher/ui-dashboard/assets/rancher-system-agent-{amd64,arm64}",
+      "ref": "v0.15.4",
+      "repo": "https://github.com/rancher/system-agent"
+    },
+    {
+      "name": "wins",
+      "out": "/usr/share/rancher/ui-dashboard/assets/wins.exe",
+      "ref": "v0.15.4",
+      "repo": "https://github.com/rancher/wins"
+    },
+    {
+      "name": "csi-proxy",
+      "out": "/usr/share/rancher/ui-dashboard/assets/csi-proxy-v1.1.3.tar.gz",
+      "ref": "v1.1.3",
+      "repo": "https://github.com/kubernetes-csi/csi-proxy"
+    },
+    {
+      "name": "rootlesskit",
+      "out": "/usr/bin/rootlesskit",
+      "ref": "v3.3.0",
+      "repo": "https://github.com/rootless-containers/rootlesskit"
+    }
+  ],
+  "build_method": "source-rebuild-go",
+  "chain_id": 1230,
+  "dep_bumps": [
+    {
+      "module": "golang.org/x/crypto",
+      "to": "v0.56.0",
+      "why": "pristine grype/Scout 2026-10-22: v0.47.0/v0.48.0/v0.55.0 across the bundled binaries, critical+high fixed by 0.56.0"
+    },
+    {
+      "module": "golang.org/x/net",
+      "to": "v0.62.0",
+      "why": "CVE-2026-78661 / GO-2026-6860 (HIGH, published 2026-10-27): golang.org/x/net below 0.62.0 is in the vulnerable range; fixed in 0.62.0 (its go.mod needs go 1.26.0 and moves x/crypto to 0.58.0, x/sys 0.49.0, x/term 0.47.0, x/text 0.43.0). v0.43.0..v0.58.0 across the bundled programs' go.mod files; with this floor's previous value v0.60.0 (GO-2026-6612 critical and GO-2026-6603/6610/6611/6617, 2026-10-22), ReadyStack's daily scan of the live release v2.15.2-CE-ubuntu24.04-r3 (2026-11-06, scripts/scan-inventory.py: syft 1.54.1 + grype 0.120.1) found 0.60.0 in 12 binaries (rancher, k3s, etcdctl, runc, containerd-shim-runc-v2, rootlesskit, rancher-machine, the Harvester and Linode machine drivers, rancher-system-agent amd64/arm64, wins.exe). Mirrored in product-kits/rancher/build/go-floors.sh, which every Go tree of the kit runs."
+    },
+    {
+      "module": "golang.org/x/text",
+      "to": "v0.41.0",
+      "why": "v0.34.0/v0.38.0: GO-2026-5970, GO-2026-6629 (high), fixed in 0.41.0"
+    },
+    {
+      "module": "golang.org/x/mod",
+      "to": "v0.40.0",
+      "why": "v0.38.0 (k3s): GO-2026-6179/6180 (high), fixed in 0.40.0"
+    },
+    {
+      "module": "google.golang.org/grpc",
+      "to": "v1.83.2",
+      "why": "v1.80.0: GHSA-2v4p-qf9q-27wj/hrxh-6v49-42gf/vp52-pcj8-j9qc; 1.83.1 sits inside CVE-2026-84445's window (ONE_SHOT_DOCTRINE), so 1.83.2"
+    },
+    {
+      "module": "github.com/moby/sys/user",
+      "to": "v0.4.1",
+      "why": "v0.4.0: GHSA-mjcv-p78q-w5fw (medium)"
+    },
+    {
+      "module": "github.com/google/cel-go",
+      "to": "v0.29.0",
+      "why": "v0.26.1: GHSA-gcjh-h69q-9w9g (medium); k3s only (FLOORS_EXTRA of the k3svendor stage)"
+    },
+    {
+      "module": "github.com/pion/dtls/v3",
+      "to": "v3.1.4",
+      "why": "v3.1.2: GHSA-wg4g-wm44-ch5j (medium); k3s only (FLOORS_EXTRA of the k3svendor stage)"
+    },
+    {
+      "module": "github.com/pion/stun/v3",
+      "to": "v3.1.5",
+      "why": "v3.1.1: GHSA-34rh-wp3j-6cxc (medium); k3s only (FLOORS_EXTRA of the k3svendor stage)"
+    },
+    {
+      "module": "github.com/quic-go/webtransport-go",
+      "to": "v0.11.1",
+      "why": "v0.10.0: GHSA-g35j-m5xg-vh3q (medium); k3s only (FLOORS_EXTRA of the k3svendor stage)"
+    },
+    {
+      "module": "github.com/kube-logging/logging-operator",
+      "to": "v0.0.0-20260608145523-cf437d7f1e05",
+      "why": "CVE-2026-54680 / GHSA-mjqf-28ph-426h (critical) in docker-machine-driver-harvester v1.0.9, which pins v0.0.0-20250424202944-7e1f9aad6e21; harvester stage only (FLOORS_EXTRA), with FLOORS_PIN_OTHERS=1 pinning back every other module MVS moved (78, k8s.io/api 0.34 included), so only logging-operator's one linked package changes. Built and checked 2026-10-22: the driver compiles, go version -m shows the fixed version. Docker Scout's default policy does not read our OpenVEX, so the earlier VEX entry left that grade at C; the entry is removed."
+    },
+    {
+      "module": "go.opentelemetry.io/otel",
+      "to": "v1.47.0",
+      "why": "GO-2026-6975 (go.opentelemetry.io/otel) and GHSA-q7gw-24fr-5p69 (otel/sdk, otel/trace), medium, fixed in 1.47.0: ReadyStack's G8 scan of chain 1230 (2026-11-25, grype 0.120.1) and the daily scan of the live release v2.15.3-CE-ubuntu24.04-r5 (2026-11-28) found v1.44.0/v1.45.0 in rancher, k3s, rancher-machine, the Harvester driver, rancher-system-agent amd64/arm64 and wins.exe (19 of the 20 fixable mediums). Upstream's v2.15.4 trees still pin 1.44.0 (rancher/machine, the containerd fork) or 1.45.0 (system-agent, wins, k3s); rancher v2.15.4 and the Harvester driver v1.1.2 have 1.47.0. Mirrored in product-kits/rancher/build/go-floors.sh, which every Go tree of the kit runs."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/sdk",
+      "to": "v1.47.0",
+      "why": "GO-2026-6975 (go.opentelemetry.io/otel) and GHSA-q7gw-24fr-5p69 (otel/sdk, otel/trace), medium, fixed in 1.47.0: ReadyStack's G8 scan of chain 1230 (2026-11-25, grype 0.120.1) and the daily scan of the live release v2.15.3-CE-ubuntu24.04-r5 (2026-11-28) found v1.44.0/v1.45.0 in rancher, k3s, rancher-machine, the Harvester driver, rancher-system-agent amd64/arm64 and wins.exe (19 of the 20 fixable mediums). Upstream's v2.15.4 trees still pin 1.44.0 (rancher/machine, the containerd fork) or 1.45.0 (system-agent, wins, k3s); rancher v2.15.4 and the Harvester driver v1.1.2 have 1.47.0. Mirrored in product-kits/rancher/build/go-floors.sh, which every Go tree of the kit runs."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/trace",
+      "to": "v1.47.0",
+      "why": "GO-2026-6975 (go.opentelemetry.io/otel) and GHSA-q7gw-24fr-5p69 (otel/sdk, otel/trace), medium, fixed in 1.47.0: ReadyStack's G8 scan of chain 1230 (2026-11-25, grype 0.120.1) and the daily scan of the live release v2.15.3-CE-ubuntu24.04-r5 (2026-11-28) found v1.44.0/v1.45.0 in rancher, k3s, rancher-machine, the Harvester driver, rancher-system-agent amd64/arm64 and wins.exe (19 of the 20 fixable mediums). Upstream's v2.15.4 trees still pin 1.44.0 (rancher/machine, the containerd fork) or 1.45.0 (system-agent, wins, k3s); rancher v2.15.4 and the Harvester driver v1.1.2 have 1.47.0. Mirrored in product-kits/rancher/build/go-floors.sh, which every Go tree of the kit runs."
+    }
+  ],
+  "expected_residuals": [],
+  "images": [
+    {
+      "digest": "sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+      "ref": "golang:1.26.11-bookworm",
+      "role": "offline_builder"
+    }
+  ],
+  "mod_replaces": [],
+  "runtime_packages": [
+    "catatonit",
+    "curl",
+    "ca-certificates",
+    "xz-utils",
+    "gzip",
+    "tar",
+    "gawk",
+    "vim-tiny",
+    "openssh-client",
+    "openssl",
+    "git",
+    "unzip",
+    "sed",
+    "passwd",
+    "netcat-openbsd",
+    "genisoimage",
+    "iptables",
+    "iproute2",
+    "ipset",
+    "conntrack",
+    "ethtool",
+    "pigz",
+    "kmod",
+    "libseccomp2",
+    "uidmap",
+    "slirp4netns"
+  ],
+  "schema": "kitforge.toolchain_lock.v1",
+  "slug": "rancher",
+  "source": {
+    "commit": "ce34ff101b71dce516e898cabc819d3fad87f4da",
+    "commit_epoch": 1795559363,
+    "module": "github.com/rancher/rancher",
+    "ref": "v2.15.4",
+    "repo": "https://github.com/rancher/rancher.git",
+    "source_date_epoch": 1795906544,
+    "source_date_epoch_basis": "release-cut",
+    "source_date_epoch_provenance": "the time release v2.15.4-CE-ubuntu24.04-r1 was cut (2026-11-28T22:55:44Z), by scripts/retarget.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit ce34ff101b71, dated 2026-11-24T22:29:23Z (source.commit_epoch)."
+  },
+  "version": "v2.15.4"
+}

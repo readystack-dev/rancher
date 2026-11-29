@@ -1,0 +1,7 @@
+image_manifest_digest=sha256:bb3b14ad7ada033d77d9a4c562ccf58fdcd06320d9981608bc5a17a175a828c9
+config_digest=sha256:d76ad73d1c41cb988772617026b2b355dbbc85c79d5b1e12da2eb47e9daf0168
+tag=readystack/rancher:v2.15.4-CE-ubuntu24.04-r1
+probe_port=80
+probe_path=/healthz
+probe_timeout=900
+verify_privileged=1

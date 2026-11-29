@@ -1,0 +1,38 @@
+{
+  "bases": [
+    {
+      "digest": "sha256:79ecd0a7157c7a4cf3b281ced8465350591bf54fedab540e75374a003e1fde7e",
+      "layout": "bases/golang_1.26.11-bookworm_dc40a13b6130.oci",
+      "ref": "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+    },
+    {
+      "digest": "sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+      "layout": "bases/ubuntu_24.04_9c7f200c07e3.oci",
+      "ref": "ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289"
+    }
+  ],
+  "engine": {
+    "archive": "toolchain/buildkit.tar",
+    "image_digest": "sha256:e0e67ea9c4bb07bdef683e29f70f3b623d1eb9c82274a9ec04e6bb0511449fb0",
+    "kind": "buildkit",
+    "tag": "moby/buildkit:v0.31.2"
+  },
+  "inputs": {
+    "context": ".",
+    "dockerfile": "Dockerfile.offline.pinned",
+    "mtime_policy": "clamp",
+    "source_date_epoch": 1795906544,
+    "tree_hash": "sha256:5ef1899b6e000f50c0b3b13171f34d0cf14a28f994a8ea6d2878692b14b72a22"
+  },
+  "probe": {
+    "http_path": "/healthz",
+    "port": 80,
+    "timeout_s": 900
+  },
+  "schema": "readystack-rebuild-bundle/v0.1",
+  "subject": {
+    "config_digest": "sha256:d76ad73d1c41cb988772617026b2b355dbbc85c79d5b1e12da2eb47e9daf0168",
+    "image_manifest_digest": "sha256:bb3b14ad7ada033d77d9a4c562ccf58fdcd06320d9981608bc5a17a175a828c9",
+    "name": "docker.io/readystack/rancher:v2.15.4-CE-ubuntu24.04-r1"
+  }
+}

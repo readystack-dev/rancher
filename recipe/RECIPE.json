@@ -1,0 +1,374 @@
+{
+ "schema": "readystack.recipe.v1",
+ "slug": "rancher",
+ "tag": "v2.15.4-CE-ubuntu24.04-r1",
+ "tarball": "ReadyStack-rancher-v2.15.4-CE-ubuntu24.04-r1.tar.gz",
+ "tarball_sha256": "80ac32474c53f777bdc194eed223d5d67926597ec48956bbfb06929df6ee91d8",
+ "kit_root": "v2.15.4-CE-ubuntu24.04-r1",
+ "generated_at": "2026-11-29T10:58:53Z",
+ "generator": "KitForge release/recipe_publish.py",
+ "dockerfile": "Dockerfile.offline.pinned",
+ "build_script": "BUILD_OFFLINE.sh",
+ "preview_lines": 24,
+ "pins": {
+  "upstream": {
+   "repo": "https://github.com/rancher/rancher.git",
+   "ref": "v2.15.4",
+   "commit": "ce34ff101b71dce516e898cabc819d3fad87f4da",
+   "url": "https://github.com/rancher/rancher/tree/ce34ff101b71dce516e898cabc819d3fad87f4da",
+   "from": "docs/provenance/BUILD_RECIPE.json"
+  },
+  "fetches": [
+   {
+    "kind": "git",
+    "url": "https://github.com/rancher/rancher.git",
+    "ref": "v2.15.4"
+   },
+   {
+    "kind": "git",
+    "url": "https://github.com/k3s-io/containerd.git",
+    "ref": "\"$3\""
+   },
+   {
+    "kind": "http",
+    "url": "https://releases.rancher.com/dashboard/v2.15.4.tar.gz"
+   },
+   {
+    "kind": "http",
+    "url": "https://releases.rancher.com/api-ui/1.1.11.tar.gz"
+   },
+   {
+    "kind": "http",
+    "url": "https://raw.githubusercontent.com/rancher/kontainer-driver-metadata/3f85b94e282be4bc951d7a0f8bf00c37fd4fcadb/data/data.json"
+   },
+   {
+    "kind": "http",
+    "url": "https://github.com/rancher/system-agent/releases/download/v0.15.4/install.sh"
+   },
+   {
+    "kind": "http",
+    "url": "https://github.com/rancher/system-agent/releases/download/v0.15.4/system-agent-uninstall.sh"
+   },
+   {
+    "kind": "http",
+    "url": "https://raw.githubusercontent.com/rancher/wins/v0.15.4/install.ps1"
+   },
+   {
+    "kind": "http",
+    "url": "https://raw.githubusercontent.com/rancher/wins/v0.15.4/uninstall.ps1"
+   },
+   {
+    "kind": "http",
+    "url": "https://github.com/rancher/"
+   },
+   {
+    "kind": "http",
+    "url": "https://git.rancher.io/"
+   }
+  ],
+  "bases": [
+   {
+    "ref": "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+    "image": "golang:1.26.11-bookworm",
+    "digest": "sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+   },
+   {
+    "ref": "ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289",
+    "image": "ubuntu:24.04",
+    "digest": "sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289"
+   }
+  ],
+  "toolchain": {
+   "buildkit": "moby/buildkit:v0.31.2",
+   "buildkit_image_digest": "sha256:e0e67ea9c4bb07bdef683e29f70f3b623d1eb9c82274a9ec04e6bb0511449fb0",
+   "builder_images": [
+    "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+   ]
+  },
+  "build_method": "source-rebuild-go",
+  "source_date_epoch": 1795906544,
+  "source_date_epoch_utc": "2026-11-28T22:55:44Z",
+  "target": {
+   "image_manifest_digest": "sha256:bb3b14ad7ada033d77d9a4c562ccf58fdcd06320d9981608bc5a17a175a828c9",
+   "config_digest": "sha256:d76ad73d1c41cb988772617026b2b355dbbc85c79d5b1e12da2eb47e9daf0168",
+   "image": "readystack/rancher:v2.15.4-CE-ubuntu24.04-r1"
+  },
+  "checksummed_files": 111925
+ },
+ "files": [
+  {
+   "path": "BASES.tsv",
+   "size": 264,
+   "sha256": "4b98a700d33a9f62c6299744be2f31889777ec9f3b1cf9150d02a25daa1a297d",
+   "lines": 2,
+   "public": "full"
+  },
+  {
+   "path": "BUILD_OFFLINE.sh",
+   "size": 8856,
+   "sha256": "6ab4f08a6ec775b32d854f03413b30ecfe555ddba78cf0de956235f5a2a39542",
+   "lines": 162,
+   "public": "preview",
+   "preview_lines": 24
+  },
+  {
+   "path": "CHECKSUMS.sha256",
+   "size": 17418683,
+   "sha256": "7ef7865d17ed79de1d043cfe2b25a1e5983dce02cef3d24305df78ab34758ced",
+   "lines": 111925,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "DOCKERFILE_NAME.txt",
+   "size": 26,
+   "sha256": "9aadd1ede68e016a6f163c97befc5ff2fcdc8ebd4f84b108dba63cb195fa8c84",
+   "lines": 1,
+   "public": "full"
+  },
+  {
+   "path": "Dockerfile",
+   "size": 22122,
+   "sha256": "33ac4856295c565e8074e1117567f0b1b8824bfdbae22b873208551146c99e1c",
+   "lines": 314,
+   "redactions": [
+    {
+     "line": 22,
+     "kind": "internal host"
+    }
+   ],
+   "kit_sha256": "d37c32bbb1634aea42db7acec67db31523e6aa4031057374485c83a1006c9b99",
+   "kit_size": 22102,
+   "public": "account"
+  },
+  {
+   "path": "Dockerfile.offline",
+   "size": 22122,
+   "sha256": "33ac4856295c565e8074e1117567f0b1b8824bfdbae22b873208551146c99e1c",
+   "lines": 314,
+   "redactions": [
+    {
+     "line": 22,
+     "kind": "internal host"
+    }
+   ],
+   "kit_sha256": "d37c32bbb1634aea42db7acec67db31523e6aa4031057374485c83a1006c9b99",
+   "kit_size": 22102,
+   "public": "account"
+  },
+  {
+   "path": "Dockerfile.offline.pinned",
+   "size": 22122,
+   "sha256": "33ac4856295c565e8074e1117567f0b1b8824bfdbae22b873208551146c99e1c",
+   "lines": 314,
+   "redactions": [
+    {
+     "line": 22,
+     "kind": "internal host"
+    }
+   ],
+   "kit_sha256": "d37c32bbb1634aea42db7acec67db31523e6aa4031057374485c83a1006c9b99",
+   "kit_size": 22102,
+   "public": "preview",
+   "preview_lines": 24
+  },
+  {
+   "path": "Dockerfile.vendor",
+   "size": 16843,
+   "sha256": "ce9c99f353b054f5f9bee5340f8ae2cd3524e69a100fbeb34779a3e954363445",
+   "lines": 206,
+   "public": "account"
+  },
+  {
+   "path": "FILE_MODES.tsv",
+   "size": 11682413,
+   "sha256": "96d8a7e45eee2d75381714f836af8308c5f8d55b3492d4306520fa5ced1bf7cc",
+   "lines": 132569,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "MANIFEST.txt",
+   "size": 9807813,
+   "sha256": "f1a99db95e068cb35b44474d248ed7726fa50ece27e93f0cdc4283dd0de79552",
+   "lines": 111927,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "README.md",
+   "size": 3480,
+   "sha256": "fd481527928c12f6aa96bfd9f0ef3709ad9a34af5f4e1a9f61bb672ae9872abb",
+   "lines": 41,
+   "public": "account"
+  },
+  {
+   "path": "SOURCE_DATE_EPOCH.txt",
+   "size": 11,
+   "sha256": "38dbb81c9ec0d75f9ab43e1c1f76087bba7086a2b79a1d5a9f30b5285edbff43",
+   "lines": 1,
+   "public": "full"
+  },
+  {
+   "path": "TARGET_DIGEST.txt",
+   "size": 301,
+   "sha256": "b159cc09a9ebeb1635fb1e13fe6c79cefe2054ac07ee80237a1ec0c69230be14",
+   "lines": 7,
+   "public": "full"
+  },
+  {
+   "path": "VERIFY_OFFLINE.sh",
+   "size": 10153,
+   "sha256": "3e8184ea230cfd8f41f977e26be6bf7bd03112c396c517837ce0c7de4f7399dd",
+   "lines": 165,
+   "public": "account"
+  },
+  {
+   "path": "docs/PROVENANCE.md",
+   "size": 2704,
+   "sha256": "6771081bec66849f5d0948a6b277b3371ce407287197350f637f6ca953539f47",
+   "lines": 36,
+   "public": "account"
+  },
+  {
+   "path": "docs/REBUILD.md",
+   "size": 6104,
+   "sha256": "8cee0ce1a022d9582519fa475695e2fb35b1593c82a5a482041328b5eef3daa0",
+   "lines": 60,
+   "public": "account"
+  },
+  {
+   "path": "docs/VERIFY.md",
+   "size": 2033,
+   "sha256": "bb3662e8f1fd2f71b0f0b87bd8000755a46b942888bfe41309d3ee8bce52f28c",
+   "lines": 34,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/BASE_IMAGE_DIGESTS.lock",
+   "size": 73,
+   "sha256": "17522c4dea6a5fed68eef9420be077a08b123e71282e040f99a6f3302de058b5",
+   "lines": 2,
+   "public": "full"
+  },
+  {
+   "path": "docs/provenance/BUILD_RECIPE.json",
+   "size": 5240,
+   "sha256": "e62da879b958d3af3eb5f53e23d353f20d7f59992ca3d8db6e8dc4825cb28836",
+   "lines": 152,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/CUSTODY_INPUTS.json",
+   "size": 652,
+   "sha256": "548e736fda5e4a12e072e02ebb43605cc9ed41588d3f763c47c3f2f157da1223",
+   "lines": 17,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/SOURCE_FILE_MANIFEST.json",
+   "size": 196625,
+   "sha256": "e6796c6df0b2273678a47f45dae7f8e5378d9191ae44fb92b98c10c621179e2b",
+   "lines": 3096,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/SOURCE_TREE_HASH.json",
+   "size": 310,
+   "sha256": "8cf0e1bfa16fe0a739a9931cc8b7f8138ec6322d5c1ae5691429227ef870eef5",
+   "lines": 9,
+   "public": "full"
+  },
+  {
+   "path": "docs/provenance/SYSTEM_PINNING.lock",
+   "size": 217,
+   "sha256": "853301e7237b14dd66fe64e6811696d21ca01109b71377a487750810ecf6671b",
+   "lines": 26,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/TOOLCHAIN.lock",
+   "size": 9852,
+   "sha256": "bf34b2598fddb29c65585efae29cff891aa88a39f43c85fee3be7f0a54877c54",
+   "lines": 231,
+   "public": "account"
+  },
+  {
+   "path": "go-floors.sh",
+   "size": 4205,
+   "sha256": "dd4acbf20b1b7538b412bf4cb25c540182deaf1ddb17bda65c44797b50f78942",
+   "lines": 73,
+   "public": "account"
+  },
+  {
+   "path": "jailer.sh",
+   "size": 4234,
+   "sha256": "c31010c439c92a7f8f3ab62dffe463bae0547b2f9d5f5751db2faa5011fc4193",
+   "lines": 93,
+   "public": "account"
+  },
+  {
+   "path": "kubectl-userns.sh",
+   "size": 760,
+   "sha256": "e8e26e456718ce5b43683957b307a040ceefad7e5c855c63a92391f9997747d2",
+   "lines": 10,
+   "public": "account"
+  },
+  {
+   "path": "rancher-entrypoint.sh",
+   "size": 3686,
+   "sha256": "14939e1e47486019840b377fd8b7a053cdff05c95282895a4b3ea659d1f963dc",
+   "lines": 55,
+   "public": "account"
+  },
+  {
+   "path": "rancher-webhook-guard.sh",
+   "size": 2637,
+   "sha256": "8ec3533a62e5261e2c8acc3a6527cbb11c7c5c1e138b3ec331c8e2d99298134d",
+   "lines": 35,
+   "redactions": [
+    {
+     "line": 15,
+     "kind": "internal host"
+    }
+   ],
+   "kit_sha256": "d0ac6904e0e0df165b40794d38150cba687699edf51ee9e4c0c1d9b7430d8c75",
+   "kit_size": 2617,
+   "public": "account"
+  },
+  {
+   "path": "rebuild.json",
+   "size": 1436,
+   "sha256": "272d4d44eb3c82aa8d324c22fb567c94e10991ff1ce165fb1f471e93ea16c1fd",
+   "lines": 38,
+   "public": "account"
+  },
+  {
+   "path": "toolchain/BUILDKIT_TAG.txt",
+   "size": 22,
+   "sha256": "fcd530eeb02b063d2f047adad6eef896422a8e8d558513e5f09b2a262be32573",
+   "lines": 1,
+   "public": "full"
+  }
+ ],
+ "skipped": [],
+ "kit_adds": {
+  "bases": {
+   "files": 16,
+   "bytes": 326685578
+  },
+  "docs": {
+   "files": 3151,
+   "bytes": 31007158
+  },
+  "toolchain": {
+   "files": 1,
+   "bytes": 111529472
+  },
+  "vendored": {
+   "files": 108728,
+   "bytes": 2105970750
+  }
+ },
+ "redacted_files": 4
+}
