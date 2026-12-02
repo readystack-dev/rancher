@@ -1,28 +1,27 @@
 # =====================================================================
-# Rancher v2.15.4 VENDOR STAGE (online). Does ALL the network work and exports a build-ready, fully vendored tree, so
+# Rancher v2.16.0 VENDOR STAGE (online). Does ALL the network work and exports a build-ready, fully vendored tree, so
 # Dockerfile.offline.pinned builds every binary from source with --network=none on one pinned Go toolchain.
 #
-# Upstream's package/Dockerfile (v2.15.4) builds only `rancher` from source; everything else it ships it downloads as
-# prebuilt binaries (k3s + containerd + runc + CNI copied out of rancher/k3s:v1.36.6-k3s1, etcdctl, rancher-machine, the
-# Linode and Harvester machine drivers, the rancher-system-agent and wins agent downloads, csi-proxy) on a SUSE BCI
-# base. Here every one of those Go programs is cloned at its pinned tag, its commit asserted, the CVE floors of
+# Upstream's package/Dockerfile (v2.16.0) builds only `rancher` (and its agent) from source; everything else its `demo`
+# target (the single-container rancher/rancher image) ships it downloads as prebuilt binaries (k3s + containerd + runc +
+# CNI copied out of rancher/k3s:v1.37.2-k3s1, etcdctl, rancher-machine, the Harvester machine driver, the
+# rancher-system-agent and wins agent downloads, csi-proxy) on a SUSE BCI 16.0 base. Here every one of those Go programs is cloned at its pinned tag, its commit asserted, the CVE floors of
 # go-floors.sh applied raise-only, and its module tree vendored:
-#   rancher-src     rancher/rancher v2.15.4                  -> /usr/bin/rancher (server; reset-password, ensure-default-admin)
-#   k3s-src         k3s-io/k3s v1.36.6+k3s1 (./cmd/server)   -> /usr/bin/k3s (embedded Kubernetes; containerd, ctr, crictl, kubectl)
+#   rancher-src     rancher/rancher v2.16.0                  -> /usr/bin/rancher (server; reset-password, ensure-default-admin)
+#   k3s-src         k3s-io/k3s v1.37.2+k3s1 (./cmd/server)   -> /usr/bin/k3s (embedded Kubernetes; containerd, ctr, crictl, kubectl)
 #   containerd-src  k3s-io/containerd (k3s's go.mod pin)     -> /usr/bin/containerd-shim-runc-v2
 #   runc-src        opencontainers/runc v1.4.4               -> /usr/bin/runc
 #   cni-src         rancher/plugins v1.9.1-k3s1 + flannel-io/cni-plugin v1.9.0-flannel1 -> /usr/bin/cni (multicall)
-#   etcd-src        etcd-io/etcd v3.6.15 (etcdctl)           -> /usr/bin/etcdctl
-#   machine-src     rancher/machine v0.15.0-rancher145.4     -> /usr/bin/rancher-machine
-#   linode-src      linode/docker-machine-driver-linode v0.1.16
+#   etcd-src        etcd-io/etcd v3.7.3 (etcdctl)            -> /usr/bin/etcdctl
+#   machine-src     rancher/machine v0.15.0-rancher146       -> /usr/bin/rancher-machine
 #   harvester-src   harvester/docker-machine-driver-harvester v1.1.2 (kubevirt 1.9.0, no runc)
-#   sysagent-src    rancher/system-agent v0.15.4             -> assets rancher-system-agent-{amd64,arm64}
-#   wins-src        rancher/wins v0.15.4                     -> assets wins.exe
+#   sysagent-src    rancher/system-agent v0.16.0             -> assets rancher-system-agent-{amd64,arm64}
+#   wins-src        rancher/wins v0.16.0                     -> assets wins.exe
 #   csiproxy-src    kubernetes-csi/csi-proxy v1.1.3          -> assets csi-proxy-v1.1.3.tar.gz
 #   rootlesskit-src rootless-containers/rootlesskit v3.3.0  -> /usr/bin/rootlesskit (the user namespace Rancher and k3s run in)
-# Not Go, fetched by checksum (assets/): the Rancher dashboard UI v2.15.4 and the API UI 1.1.11 (upstream's published
-# release bundles), the system-agent and wins install scripts at their tags, the kontainer-driver-metadata snapshot, and
-# the three chart repositories at pinned commits (upstream clones moving branches).
+# Not Go, fetched by checksum (assets/): the Rancher dashboard UI v2.16.0 and the API UI 1.2.0 (upstream's published
+# release bundles), the system-agent and wins install scripts at their tags, and the kontainer-driver-metadata snapshot.
+# Since v2.16.0 upstream bundles no chart repositories (and no Linode driver), so neither does this kit.
 # debs/      apt dist-upgrade closure + runtime packages from the SAME pinned ubuntu:24.04 the offline build FROMs.
 # builddebs/ libseccomp-dev (+ pkg-config) for the pinned golang builder: runc and k3s are built with seccomp support.
 # Export (assemble_kit):  docker build -f Dockerfile.vendor --target export -t rancher-vendor:extract .
@@ -30,7 +29,7 @@
 # =====================================================================
 
 # --- Go source trees ------------------------------------------------------------------------------
-FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS gosrc
+FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS gosrc
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
 COPY --chmod=0755 go-floors.sh /usr/local/bin/go-floors
 # clone <repo> <tag> <commit> <dir>: a shallow clone at the tag, failing unless the tag still names the pinned commit.
@@ -40,21 +39,25 @@ RUN printf '%s\n' '#!/bin/sh' 'set -eu' \
       > /usr/local/bin/clone && chmod 0755 /usr/local/bin/clone
 
 FROM gosrc AS ranchervendor
-RUN git clone -q --depth 1 --branch v2.15.4 https://github.com/rancher/rancher.git /src && \
-    test "$(git -C /src rev-parse HEAD)" = ce34ff101b71dce516e898cabc819d3fad87f4da && go-floors /src && rm -rf /src/.git
+RUN git clone -q --depth 1 --branch v2.16.0 https://github.com/rancher/rancher.git /src && \
+    test "$(git -C /src rev-parse HEAD)" = f8f1c1deec3b62634a6f68255858cfa7dc7f86c2 && go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS k3svendor
-RUN clone k3s-io/k3s v1.36.6+k3s1 fa45d6a5ad0c9b8fdf90cf6a2eeeafaccfb60709 /src && \
-    FLOORS_EXTRA="github.com/google/cel-go=v0.29.0 github.com/pion/dtls/v3=v3.1.4 github.com/pion/stun/v3=v3.1.5 github.com/quic-go/webtransport-go=v0.11.1" \
+RUN clone k3s-io/k3s v1.37.2+k3s1 f6973cb850e9b245585363d15bde80904ac862fd /src && \
+    FLOORS_EXTRA="github.com/pion/stun/v3=v3.1.5 github.com/quic-go/webtransport-go=v0.11.1" \
     go-floors /src
-# What upstream's scripts/build embeds: manifests/* -> pkg/deploy/embed, build/static/charts -> pkg/static/embed. The two
-# traefik charts are sha256-pinned (Rancher starts k3s with --disable=traefik, but pkg/static's go:embed needs them).
+# What upstream's scripts/build embeds: manifests/* -> pkg/deploy/embed, build/static/charts -> pkg/static/embed. The
+# charts the HelmChart manifests name (scripts/download) are sha256-pinned: traefik-crd and traefik 41.6.101+up41.6.1
+# (Rancher starts k3s with --disable=traefik, but pkg/static's go:embed needs them) and, new in k3s v1.37,
+# gateway-api-crd 1.6.301 (manifests/gateway-api-crd.yaml).
 RUN cd /src && cp -a manifests/* pkg/deploy/embed/ && mkdir -p pkg/static/embed/charts && \
-    for c in traefik-crd/traefik-crd-40.1.7+up40.1.0.tgz traefik/traefik-40.1.7+up40.1.0.tgz; do \
+    for c in traefik-crd/traefik-crd-41.6.101+up41.6.1.tgz traefik/traefik-41.6.101+up41.6.1.tgz \
+             gateway-api-crd/gateway-api-crd-1.6.301.tgz; do \
       curl -fsSL --retry 3 -o "pkg/static/embed/charts/${c#*/}" "https://k3s.io/k3s-charts/assets/$c"; done && \
     printf '%s\n' \
-      "0e44007bf57bb3c73ba0b5dce173cc6531680db78a39e1aedd50458c1420b040  pkg/static/embed/charts/traefik-crd-40.1.7+up40.1.0.tgz" \
-      "8654335db2e588475491de290b1f0b55d21db149cfdbbdce7590a0c928145ae4  pkg/static/embed/charts/traefik-40.1.7+up40.1.0.tgz" \
+      "e519eccf3d8f5d7a2ba321c5455a2760d5c58a8cf87df7933a112188c3026a3f  pkg/static/embed/charts/traefik-crd-41.6.101+up41.6.1.tgz" \
+      "58f896d1ecbc981aecd9999765bab81627858a89a936ec0c5954064e7634280d  pkg/static/embed/charts/traefik-41.6.101+up41.6.1.tgz" \
+      "ebf6ee78ce4e787f4894df6c6ebcc2d2eb7320ed7f29c06197f2403084022001  pkg/static/embed/charts/gateway-api-crd-1.6.301.tgz" \
       | sha256sum -c - && \
     go list -mod=mod -m -f '{{.Path}} {{if .Replace}}{{.Replace.Path}} {{.Replace.Version}}{{else}}- {{.Version}}{{end}}' \
       github.com/containerd/containerd/v2 k8s.io/kubernetes sigs.k8s.io/cri-tools github.com/cloudnativelabs/kube-router/v2 \
@@ -66,7 +69,7 @@ FROM gosrc AS containerdvendor
 COPY --from=k3svendor /src/VERSIONS.txt /tmp/VERSIONS.txt
 RUN set -- $(grep '^github.com/containerd/containerd/v2 ' /tmp/VERSIONS.txt) && test "$2" = github.com/k3s-io/containerd/v2 && \
     git clone -q --depth 1 --branch "$3" https://github.com/k3s-io/containerd.git /src && \
-    test "$(git -C /src rev-parse HEAD)" = fa4e7ad136a9136e0deb69ba26b0ecd08eab5cc3 && go-floors /src && rm -rf /src/.git
+    test "$(git -C /src rev-parse HEAD)" = 605c492164bf52dfbf3fb1c9a2388f2483579f77 && go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS runcvendor
 RUN clone opencontainers/runc v1.4.4 6d1032fdfb7d3432125806826b50b37ac42b6b23 /src && go-floors /src && rm -rf /src/.git
@@ -84,16 +87,13 @@ RUN clone rancher/plugins v1.9.1-k3s1 413c9c219e9021d7bd8ab64a696655ab45382382 /
     go-floors /src && rm -rf /src/.git /flannel
 
 FROM gosrc AS etcdvendor
-RUN clone etcd-io/etcd v3.6.15 a3346427fbe6e456e9b6d6e429346481c6be7c71 /src && go-floors /src/etcdctl && rm -rf /src/.git
+RUN clone etcd-io/etcd v3.7.3 0a173d0410a96d01091b484daae81365bbcde57e /src && go-floors /src/etcdctl && rm -rf /src/.git
 
 FROM gosrc AS machinevendor
-RUN clone rancher/machine v0.15.0-rancher145.4 f0f90e1d7679673c9c6afb612cae2a1a460e69dd /src && go-floors /src && rm -rf /src/.git
-
-FROM gosrc AS linodevendor
-RUN clone linode/docker-machine-driver-linode v0.1.16 b7bdfe6791a6864c4e56db67ec0ba5276c636122 /src && go-floors /src && rm -rf /src/.git
+RUN clone rancher/machine v0.15.0-rancher146 19909898534b299a5bb64432f48cdaaa46bf2932 /src && go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS harvestervendor
-# v1.1.2 (2026-11-24), the newest release of the driver. rancher v2.15.4's package/Dockerfile still names v1.1.1
+# v1.1.2 (2026-11-24), the newest release of the driver. rancher v2.16.0's package/Dockerfile still names v1.1.1
 # (DOCKER_MACHINE_HARVESTER_VERSION); v1.1.2 is v1.1.1 plus four go.mod/go.sum-only commits: #137 "chore: bump kubevirt
 # and runc gomod" (105e9c80, the commit the previous release built: kubevirt 1.9.0, which no longer links runc; v1.1.1
 # pinned runc v1.1.14 by a replace, CVE-2025-31133/52565/52881) and the security bumps of otel/trace 1.47.0 (#140),
@@ -109,10 +109,10 @@ RUN clone harvester/docker-machine-driver-harvester v1.1.2 ac2955256f3afbfee5f08
     FLOORS_PIN_OTHERS=1 go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS sysagentvendor
-RUN clone rancher/system-agent v0.15.4 b48341ea02c59b42f57b90cc8ceea8fa898e0b78 /src && go-floors /src && rm -rf /src/.git
+RUN clone rancher/system-agent v0.16.0 eb8b205848bff52a39551fa18e177e9a5bf408ea /src && go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS winsvendor
-RUN clone rancher/wins v0.15.4 5fde881bfcf91e29bc54e2cd03506aefaf2b26ef /src && go-floors /src && rm -rf /src/.git
+RUN clone rancher/wins v0.16.0 2db68cd76445009ea411057c520ec181e41ad283 /src && go-floors /src && rm -rf /src/.git
 
 FROM gosrc AS rootlesskitvendor
 RUN clone rootless-containers/rootlesskit v3.3.0 888c3189e9cdf34dcdb19011e1c7c34eb94b5393 /src && go-floors /src && rm -rf /src/.git
@@ -124,57 +124,40 @@ RUN clone kubernetes-csi/csi-proxy v1.1.3 0211feaf25cd165167e86dda8d2782876647d2
 FROM gosrc AS assets
 WORKDIR /assets
 # The UI bundles Rancher serves (upstream's package/Dockerfile curls these two URLs with no checksum).
-RUN curl -fsSL --retry 3 -o dashboard-v2.15.4.tar.gz https://releases.rancher.com/dashboard/v2.15.4.tar.gz && \
-    curl -fsSL --retry 3 -o api-ui-1.1.11.tar.gz https://releases.rancher.com/api-ui/1.1.11.tar.gz && \
+RUN curl -fsSL --retry 3 -o dashboard-v2.16.0.tar.gz https://releases.rancher.com/dashboard/v2.16.0.tar.gz && \
+    curl -fsSL --retry 3 -o api-ui-1.2.0.tar.gz https://releases.rancher.com/api-ui/1.2.0.tar.gz && \
     printf '%s\n' \
-      "b12802566a5f9940f8e1db86f3b01813d9be920ca3438766f74ddd78e9e6ed9c  dashboard-v2.15.4.tar.gz" \
-      "90ddf7dbc6d991857b703771f930c6c50b1d1bc91deb5bd7194286d5d3d89e81  api-ui-1.1.11.tar.gz" | sha256sum -c -
-# kontainer-driver-metadata: the release-v2.15 data.json at a recorded commit of rancher/kontainer-driver-metadata
-# (the file is data/data.json; releases.rancher.com/.../release-v2.15/data.json is a moving copy Rancher rewrites in
+      "ecbcb888d39e2b5a4452591659956f36fd6fa839eb747cc2c3de22e3dbdf25d2  dashboard-v2.16.0.tar.gz" \
+      "fc0343f7c7f03e45315c040652e4b6ba0377cb5c2bf8a49db24df747bdd638fd  api-ui-1.2.0.tar.gz" | sha256sum -c -
+# kontainer-driver-metadata: the release-v2.16 data.json at a recorded commit of rancher/kontainer-driver-metadata
+# (the file is data/data.json; releases.rancher.com/.../release-v2.16/data.json is a moving copy Rancher rewrites in
 # place on every KDM release, which broke this pin on 2026-11-10, chain 992). A commit-addressed URL never changes, so
 # the sha256 holds. Rancher refreshes the metadata at run time from rke-metadata-config when it has network.
-# Refresh: take the new release-v2.15 head (gh api repos/rancher/kontainer-driver-metadata/branches/release-v2.15),
+# Refresh: take the new release-v2.16 head (gh api repos/rancher/kontainer-driver-metadata/branches/release-v2.16),
 # curl its data/data.json at that commit, sha256sum it, and change the commit in the URL, the checksum, and the kit[download:data.json] pin in strategies/rancher.json together.
-RUN curl -fsSL --retry 3 -o kdm-data.json https://raw.githubusercontent.com/rancher/kontainer-driver-metadata/3f85b94e282be4bc951d7a0f8bf00c37fd4fcadb/data/data.json && \
-    echo "12892ba28d89c74cba5dea7d01f846b79d617219d5f7e0ac5d63c7674b1f410d  kdm-data.json" | sha256sum -c -
+RUN curl -fsSL --retry 3 -o kdm-data.json https://raw.githubusercontent.com/rancher/kontainer-driver-metadata/22a4864570d2d4e00a5b8339b02c23fe19e14e50/data/data.json && \
+    echo "3f5cdf1aa4abafbd23879bd45c367e92e206c363dff6780dabcbb4792fcbf6f5  kdm-data.json" | sha256sum -c -
 # Install scripts Rancher serves to downstream nodes, at the agent tags, with upstream's own checksums.
-RUN curl -fsSL --retry 3 -o system-agent-install.sh https://github.com/rancher/system-agent/releases/download/v0.15.4/install.sh && \
-    curl -fsSL --retry 3 -o system-agent-uninstall.sh https://github.com/rancher/system-agent/releases/download/v0.15.4/system-agent-uninstall.sh && \
-    curl -fsSL --retry 3 -o wins-agent-install.ps1 https://raw.githubusercontent.com/rancher/wins/v0.15.4/install.ps1 && \
-    curl -fsSL --retry 3 -o wins-agent-uninstall.ps1 https://raw.githubusercontent.com/rancher/wins/v0.15.4/uninstall.ps1 && \
+RUN curl -fsSL --retry 3 -o system-agent-install.sh https://github.com/rancher/system-agent/releases/download/v0.16.0/install.sh && \
+    curl -fsSL --retry 3 -o system-agent-uninstall.sh https://github.com/rancher/system-agent/releases/download/v0.16.0/system-agent-uninstall.sh && \
+    curl -fsSL --retry 3 -o wins-agent-install.ps1 https://raw.githubusercontent.com/rancher/wins/v0.16.0/install.ps1 && \
+    curl -fsSL --retry 3 -o wins-agent-uninstall.ps1 https://raw.githubusercontent.com/rancher/wins/v0.16.0/uninstall.ps1 && \
     printf '%s\n' \
-      "2deaab5392ca8b24e52438be75fc1414db0bbb674c6e623e6d1fd86f227afc2a  system-agent-install.sh" \
+      "8df0997866ffa6f913751e083fbebdad3e219238ab1fa5e8ab33cca095a6e834  system-agent-install.sh" \
       "ded6af4d28ab396dadf3f7c5871aa06c723275f9d7a4ec2d50d0fad9f52988d3  system-agent-uninstall.sh" \
-      "f8ec85de0bbb37b22f6733cddd3b98f32b25f4534aa44b4c4fd73411a2c79c3a  wins-agent-install.ps1" \
-      "af543484cfd5c72556dedc677569e3eec5c537b011f9c96ca8974be6090869f7  wins-agent-uninstall.ps1" | sha256sum -c -
-# The three chart repositories upstream bundles (git clone --no-checkout --depth 1 of a moving branch), pinned to the
-# commit each branch named on 2026-11-28 (rancher-charts release-v2.15 at f610d097 holds the chart versions this
-# release's CATTLE_* environment names: Fleet 110.0.4+up0.16.4, webhook 110.0.5+up0.11.5, remotedialer-proxy
-# 110.0.4+up0.8.4, Turtles 110.0.4+up0.27.4; the 2026-10-22 commit had none of them). Rancher keeps them as git
-# repositories (entrypoint.sh runs `git checkout HEAD` in each, then fetches updates at run time), so each .git is
-# shipped as a tar: build_kit serves this kit as a git context, which cannot hold a nested repository. The tars are
-# written in a fixed order with fixed owners and times.
-RUN set -e; for spec in \
-      "charts rancher-charts 4b40cac650031b74776e87c1a726b0484d0877c3ec137da0872547ff9b73a721 release-v2.15 f610d097008aa5f10e26423898f9c04cf77df87d" \
-      "partner-charts rancher-partner-charts 8f17acdce9bffd6e05a58a3798840e408c4ea71783381ecd2e9af30baad65974 main 6d118a5cf076f28de6ad94f0900a1419d26cd01a" \
-      "rke2-charts rancher-rke2-charts 675f1b63a0a83905972dcab2794479ed599a6f41b86cd6193d69472d0fa889c9 main 17d04b8b7d1d9201534024251aba390bd6a6f5f0"; do \
-      set -- $spec; d="/tmp/catalog/$2/$3"; mkdir -p "$d"; \
-      git -C "$d" init -q && git -C "$d" remote add origin "https://git.rancher.io/$1" && \
-      git -C "$d" -c url."https://github.com/rancher/".insteadOf=https://git.rancher.io/ fetch -q --depth 1 origin "$5" && \
-      git -C "$d" update-ref "refs/heads/$4" "$5" && git -C "$d" symbolic-ref HEAD "refs/heads/$4" && \
-      git -C "$d" config "branch.$4.remote" origin && git -C "$d" config "branch.$4.merge" "refs/heads/$4" && \
-      test "$(git -C "$d" rev-parse HEAD)" = "$5" && rm -f "$d/.git/FETCH_HEAD" "$d/.git/hooks/"* && \
-      tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C /tmp/catalog -cf "/assets/catalog-$2.tar" "$2"; \
-    done && ls -la /assets
+      "551ab55e30f0fad203bedbee819662e198ba567f76cd0d31f71fc07dc309d45a  wins-agent-install.ps1" \
+      "af543484cfd5c72556dedc677569e3eec5c537b011f9c96ca8974be6090869f7  wins-agent-uninstall.ps1" | sha256sum -c - && \
+    ls -la /assets
 
 # --- Debian build debs for the pinned golang builder (CGO + libseccomp for runc and k3s) ----------------
-FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS builddebvendor
+FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS builddebvendor
 RUN apt-get update && apt-get -y --download-only --no-install-recommends install libseccomp-dev pkg-config && \
     mkdir -p /debs && cp /var/cache/apt/archives/*.deb /debs/ && ls /debs
 
 # --- apt CVE dist-upgrade closure + runtime packages (offline dpkg install) ------------------------------
-# The Ubuntu counterparts of upstream's zypper list (catatonit curl util-linux ca-certificates xz gzip tar gawk vim-small
-# openssh-clients openssl git-core unzip sed shadow netcat-openbsd mkisofs) plus the userland k3s needs from the host
+# The Ubuntu counterparts of upstream's v2.16.0 zypper lists (catatonit curl util-linux ca-certificates findutils xz gzip
+# tar gawk vim-small unzip sed shadow netcat-openbsd mkisofs; v2.16.0 dropped openssh-clients, openssl and git-core, and
+# util-linux and findutils are in Ubuntu's base already) plus the userland k3s needs from the host
 # image (upstream copies k3s-root's iptables/ip/ipset/conntrack/ethtool/pigz/blkid/losetup builds), and uidmap (newuidmap,
 # newgidmap) + slirp4netns for the non-root user namespace.
 FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 AS debvendor
@@ -182,7 +165,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get -y --download-only --no-install-recommends dist-upgrade && \
     apt-get -y --download-only --no-install-recommends install \
-      catatonit curl ca-certificates xz-utils gzip tar gawk vim-tiny openssh-client openssl git unzip sed passwd \
+      catatonit curl ca-certificates xz-utils gzip tar gawk vim-tiny unzip sed passwd \
       netcat-openbsd genisoimage iptables iproute2 ipset conntrack ethtool pigz kmod libseccomp2 uidmap slirp4netns && \
     mkdir -p /debs && cp /var/cache/apt/archives/*.deb /debs/ && \
     echo "vendored $(ls -1 /debs/*.deb | wc -l) debs"
@@ -195,7 +178,6 @@ COPY --from=runcvendor /src /runc-src
 COPY --from=cnivendor /src /cni-src
 COPY --from=etcdvendor /src /etcd-src
 COPY --from=machinevendor /src /machine-src
-COPY --from=linodevendor /src /linode-src
 COPY --from=harvestervendor /src /harvester-src
 COPY --from=sysagentvendor /src /sysagent-src
 COPY --from=winsvendor /src /wins-src

@@ -6,9 +6,6 @@ gzip
 tar
 gawk
 vim-tiny
-openssh-client
-openssl
-git
 unzip
 sed
 passwd

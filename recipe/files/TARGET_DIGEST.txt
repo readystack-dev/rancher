@@ -1,6 +1,6 @@
-image_manifest_digest=sha256:bb3b14ad7ada033d77d9a4c562ccf58fdcd06320d9981608bc5a17a175a828c9
-config_digest=sha256:d76ad73d1c41cb988772617026b2b355dbbc85c79d5b1e12da2eb47e9daf0168
-tag=readystack/rancher:v2.15.4-CE-ubuntu24.04-r1
+image_manifest_digest=sha256:3aa109582d9c747d666e549471788d9f8d87c183eb90ff1b2654283989347fdc
+config_digest=sha256:2f8847306642ac9c7c12fba390fc7274527b2d241b96a80354240fbf075a8715
+tag=readystack/rancher:v2.16.0-CE-ubuntu24.04-r1
 probe_port=80
 probe_path=/healthz
 probe_timeout=900

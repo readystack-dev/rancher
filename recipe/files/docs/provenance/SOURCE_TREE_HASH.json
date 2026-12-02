@@ -2,8 +2,8 @@
   "schema": "kitforge.source_tree_hash.v1",
   "slug": "rancher",
   "repo": "https://github.com/rancher/rancher.git",
-  "ref": "v2.15.4",
-  "commit": "ce34ff101b71dce516e898cabc819d3fad87f4da",
-  "tree_listing_sha256": "1cda2629a270a02665f2420b36b5341f84fef19e33c7b05af1537b2ae7d2dc6a",
-  "file_count": 3089
+  "ref": "v2.16.0",
+  "commit": "f8f1c1deec3b62634a6f68255858cfa7dc7f86c2",
+  "tree_listing_sha256": "d05e19743b8f42c660b42de86d85771dd90bcfbfc8e935fc1eee29eadd471fd0",
+  "file_count": 3383
 }

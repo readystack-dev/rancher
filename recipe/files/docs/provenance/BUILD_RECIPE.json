@@ -1,19 +1,19 @@
 {
   "schema": "kitforge.build_recipe.v1",
   "slug": "rancher",
-  "image": "readystack/rancher:v2.15.4-CE-ubuntu24.04-r1",
+  "image": "readystack/rancher:v2.16.0-CE-ubuntu24.04-r1",
   "build_method": "source-rebuild-go",
   "source": {
     "repo": "https://github.com/rancher/rancher.git",
-    "ref": "v2.15.4",
+    "ref": "v2.16.0",
     "module": "github.com/rancher/rancher",
-    "source_date_epoch": 1795906544,
-    "source_date_epoch_provenance": "the time release v2.15.4-CE-ubuntu24.04-r1 was cut (2026-11-28T22:55:44Z), by scripts/retarget.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit ce34ff101b71, dated 2026-11-24T22:29:23Z (source.commit_epoch).",
-    "commit": "ce34ff101b71dce516e898cabc819d3fad87f4da",
-    "_license": "Apache-2.0 (LICENSE at v2.15.4); no enterprise tree. Every bundled component built here is Apache-2.0 (k3s, containerd, runc, CNI plugins, flannel cni-plugin, etcd, rancher/machine, system-agent, wins, csi-proxy, the Harvester driver) or Apache-2.0 (Linode driver).",
-    "_version_note": "v2.15.4 is upstream's latest GA (GitHub release 2026-11-25, not a pre-release; tag commit ce34ff101b71, 2026-11-24; v2.16.0-rc4 is a pre-release; v2.14.8/v2.13.12/v2.12.16 are older maintenance lines published the same day). go.mod: go 1.26.11. Upstream published no community image for it: Docker Hub has no rancher/rancher:v2.15.4 or rancher/rancher-agent:v2.15.4 (404, read 2026-11-28; v2.15.3's were pushed the day it was released), its GitHub release has no notes or assets, and SUSE's registry.rancher.com serves rancher/rancher-agent:v2.15.4 to an anonymous pull (manifest 200, read 2026-11-28). The source at the tag is Apache-2.0, as every release's.",
+    "source_date_epoch": 1796149501,
+    "source_date_epoch_provenance": "the time release v2.16.0-CE-ubuntu24.04-r1 was cut (2026-12-01T18:25:01Z), by scripts/retarget.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit f8f1c1deec3b, dated 2026-11-30T14:20:06Z (source.commit_epoch).",
+    "commit": "f8f1c1deec3b62634a6f68255858cfa7dc7f86c2",
+    "_license": "Apache-2.0 (LICENSE at v2.16.0); no enterprise tree. Every bundled component built here is Apache-2.0 (k3s, containerd, runc, CNI plugins, flannel cni-plugin, etcd, rancher/machine, system-agent, wins, csi-proxy, rootlesskit, the Harvester driver).",
+    "_version_note": "v2.16.0 is upstream's latest GA (GitHub release 2026-11-30, not a pre-release; tag commit f8f1c1deec3b, 2026-11-30), the first release of the 2.16 line. go.mod: go 1.27.4. Upstream published its images on Docker Hub the same day (read 2026-12-01): rancher/rancher:v2.16.0 (the single-node Docker image, package/Dockerfile's `demo` target, which this image matches), rancher/rancher-server:v2.16.0 (the new production image, without k3s) and rancher/rancher-agent:v2.16.0. Packaging changes in 2.16 this kit follows: Go 1.27.4, k3s v1.37.2+k3s1, no bundled chart repositories, no Linode driver (URL-based, disabled by default), no ssh, git or openssl in the image, and package/entrypoint-demo.sh as the entrypoint.",
     "source_date_epoch_basis": "release-cut",
-    "commit_epoch": 1795559363
+    "commit_epoch": 1796048406
   },
   "binaries_from_source": [
     {
@@ -28,7 +28,7 @@
     {
       "name": "k3s",
       "repo": "https://github.com/k3s-io/k3s",
-      "ref": "v1.36.6+k3s1",
+      "ref": "v1.37.2+k3s1",
       "main_pkg": "./cmd/server",
       "out": "/usr/bin/k3s",
       "cgo": 1,
@@ -45,7 +45,7 @@
     {
       "name": "containerd-shim-runc-v2",
       "repo": "https://github.com/k3s-io/containerd",
-      "ref": "v2.3.7-k3s1.36",
+      "ref": "v2.3.7-k3s1",
       "out": "/usr/bin/containerd-shim-runc-v2",
       "cgo": 1
     },
@@ -74,20 +74,14 @@
     {
       "name": "etcdctl",
       "repo": "https://github.com/etcd-io/etcd",
-      "ref": "v3.6.15",
+      "ref": "v3.7.3",
       "out": "/usr/bin/etcdctl"
     },
     {
       "name": "rancher-machine",
       "repo": "https://github.com/rancher/machine",
-      "ref": "v0.15.0-rancher145.4",
+      "ref": "v0.15.0-rancher146",
       "out": "/usr/bin/rancher-machine"
-    },
-    {
-      "name": "docker-machine-driver-linode",
-      "repo": "https://github.com/linode/docker-machine-driver-linode",
-      "ref": "v0.1.16",
-      "out": "/opt/drivers/management-state/bin/docker-machine-driver-linode"
     },
     {
       "name": "docker-machine-driver-harvester",
@@ -98,13 +92,13 @@
     {
       "name": "rancher-system-agent",
       "repo": "https://github.com/rancher/system-agent",
-      "ref": "v0.15.4",
+      "ref": "v0.16.0",
       "out": "/usr/share/rancher/ui-dashboard/assets/rancher-system-agent-{amd64,arm64}"
     },
     {
       "name": "wins",
       "repo": "https://github.com/rancher/wins",
-      "ref": "v0.15.4",
+      "ref": "v0.16.0",
       "out": "/usr/share/rancher/ui-dashboard/assets/wins.exe"
     },
     {
@@ -130,9 +124,6 @@
     "tar",
     "gawk",
     "vim-tiny",
-    "openssh-client",
-    "openssl",
-    "git",
     "unzip",
     "sed",
     "passwd",

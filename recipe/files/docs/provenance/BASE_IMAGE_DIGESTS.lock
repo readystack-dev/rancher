@@ -1,2 +1,2 @@
 # base images for rancher (resolve at build_kit)
-golang:1.26.11-bookworm
+golang:1.27.4-bookworm

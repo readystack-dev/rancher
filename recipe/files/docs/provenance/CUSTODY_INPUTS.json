@@ -2,8 +2,8 @@
   "schema": "kitforge.custody_inputs.v1",
   "slug": "rancher",
   "repo": "https://github.com/rancher/rancher.git",
-  "ref": "v2.15.4",
-  "commit": "ce34ff101b71dce516e898cabc819d3fad87f4da",
+  "ref": "v2.16.0",
+  "commit": "f8f1c1deec3b62634a6f68255858cfa7dc7f86c2",
   "edition": "CE",
   "ce_audit": {
     "ce_only": true,

@@ -1,19 +1,20 @@
 # =====================================================================
-# Rancher v2.15.4 L-009 HERMETIC OFFLINE BUILD — the canonical, attestation-producing build. build_kit runs
+# Rancher v2.16.0 L-009 HERMETIC OFFLINE BUILD — the canonical, attestation-producing build. build_kit runs
 #   docker buildx build --builder readystack-builder-max --network=none
 #     --attest type=provenance,mode=max --attest type=sbom --push <git-context>
-# Pinned-public-base + vendored model: golang 1.26.11 + ubuntu 24.04 pinned BY DIGEST (BASE_IMAGE_DIGESTS.lock);
+# Pinned-public-base + vendored model: golang 1.27.4 + ubuntu 24.04 pinned BY DIGEST (BASE_IMAGE_DIGESTS.lock);
 # vendored/*-src are fully vendored Go trees (GOPROXY=off, -mod=vendor), every Go program in the image compiled here
 # on the one pinned Go; vendored/assets holds the checksummed non-Go inputs; vendored/debs is the apt closure.
 # Dockerfile and Dockerfile.offline are byte copies of this file (the repo-wide convention).
 #
 # SHAPE: upstream's single-container Rancher ("docker run --privileged"): the rancher server starts an embedded k3s
 # (server + agent, so containerd, runc and the CNI plugins run inside this container) and installs its system charts
-# into it. Same file layout, entrypoint and environment as upstream's package/Dockerfile `server` target, on Ubuntu,
+# into it. Same file layout, entrypoint and environment as upstream's package/Dockerfile `demo` target (since v2.16.0 the
+# image upstream publishes as rancher/rancher; its `server` target, rancher/rancher-server, has no k3s), on Ubuntu,
 # but NON-ROOT: the image user is `rancher` (uid 1001) and rancher-entrypoint.sh runs upstream's entrypoint, Rancher and
 # k3s inside a rootlesskit user namespace (rancher-entrypoint.sh explains; --user 0 gives upstream's root mode).
 # =====================================================================
-FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS gobuild
+FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS gobuild
 # libseccomp-dev for runc and k3s (both built with seccomp support, as upstream builds them), dpkg'd offline.
 RUN --mount=type=bind,source=vendored/builddebs,target=/tmp/builddebs dpkg -i /tmp/builddebs/*.deb
 ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS="-mod=vendor -buildvcs=false" GOPROXY=off CGO_ENABLED=0
@@ -21,7 +22,7 @@ ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS="-mod=vendor -buildvcs=false" GOPROXY=o
 # compile RUN, and it also empties the Go build cache, so no stage's layer keeps its cache: with it, the twelve compile
 # stages' layers held well over 100 GB on the build host (<redacted: internal host> ran out of disk at build_kit, chain 618).
 RUN printf '%s\n' '#!/bin/sh' 'set -eu' 'for b in "$@"; do v=$(go version "$b" | awk "{print \$2}"); echo "$b: $v";' \
-      '[ "$(printf "%s\n%s\n" go1.26.11 "$v" | sort -V | head -n1)" = go1.26.11 ] || { echo "$b built with $v < go1.26.11" >&2; exit 1; }; done' \
+      '[ "$(printf "%s\n%s\n" go1.27.4 "$v" | sort -V | head -n1)" = go1.27.4 ] || { echo "$b built with $v < go1.27.4" >&2; exit 1; }; done' \
       'go clean -cache' > /usr/local/bin/gocheck && chmod 0755 /usr/local/bin/gocheck
 
 # rancher server: upstream's server-build stage (TAGS=k8s, -X version.Version / version.GitCommit, static).
@@ -29,11 +30,11 @@ FROM gobuild AS rancher-build
 WORKDIR /src
 COPY vendored/rancher-src/ .
 RUN go build -trimpath -tags k8s -ldflags "-s -w \
-      -X github.com/rancher/rancher/pkg/version.Version=v2.15.4 \
-      -X github.com/rancher/rancher/pkg/version.GitCommit=ce34ff1" -o /out/rancher . && \
-    gocheck /out/rancher && /out/rancher --version | grep -q 'v2\.15\.4'
+      -X github.com/rancher/rancher/pkg/version.Version=v2.16.0 \
+      -X github.com/rancher/rancher/pkg/version.GitCommit=f8f1c1d" -o /out/rancher . && \
+    gocheck /out/rancher && /out/rancher --version | grep -q 'v2\.16\.0'
 
-# k3s v1.36.6+k3s1 ./cmd/server: upstream scripts/build's k3s step (same tags, version stamps; CGO for kine's sqlite
+# k3s v1.37.2+k3s1 ./cmd/server: upstream scripts/build's k3s step (same tags, version stamps; CGO for kine's sqlite
 # and seccomp). buildDate is the k3s tag commit's committer date, not the wall clock. Not static (upstream links
 # statically against musl in its dapper image): glibc and libseccomp come from the Ubuntu runtime.
 FROM gobuild AS k3s-build
@@ -43,28 +44,28 @@ ENV CGO_ENABLED=1
 RUN CGO_CFLAGS="-DSQLITE_ENABLE_DBSTAT_VTAB=1 -DSQLITE_USE_ALLOCA=1" go build -trimpath \
       -tags "ctrd netcgo osusergo providerless urfave_cli_no_docs sqlite_omit_load_extension apparmor seccomp no_cri_dockerd" \
       -ldflags "-s -w \
-      -X github.com/k3s-io/k3s/pkg/version.Version=v1.36.6+k3s1 \
-      -X github.com/k3s-io/k3s/pkg/version.GitCommit=fa45d6a5 \
-      -X k8s.io/client-go/pkg/version.gitVersion=v1.36.6+k3s1 \
-      -X k8s.io/client-go/pkg/version.gitCommit=fa45d6a5ad0c9b8fdf90cf6a2eeeafaccfb60709 \
+      -X github.com/k3s-io/k3s/pkg/version.Version=v1.37.2+k3s1 \
+      -X github.com/k3s-io/k3s/pkg/version.GitCommit=f6973cb8 \
+      -X k8s.io/client-go/pkg/version.gitVersion=v1.37.2+k3s1 \
+      -X k8s.io/client-go/pkg/version.gitCommit=f6973cb850e9b245585363d15bde80904ac862fd \
       -X k8s.io/client-go/pkg/version.gitTreeState=clean \
-      -X k8s.io/client-go/pkg/version.buildDate=2026-10-29T22:49:32Z \
-      -X k8s.io/component-base/version.gitVersion=v1.36.6+k3s1 \
-      -X k8s.io/component-base/version.gitCommit=fa45d6a5ad0c9b8fdf90cf6a2eeeafaccfb60709 \
+      -X k8s.io/client-go/pkg/version.buildDate=2026-10-29T22:47:29Z \
+      -X k8s.io/component-base/version.gitVersion=v1.37.2+k3s1 \
+      -X k8s.io/component-base/version.gitCommit=f6973cb850e9b245585363d15bde80904ac862fd \
       -X k8s.io/component-base/version.gitTreeState=clean \
-      -X k8s.io/component-base/version.buildDate=2026-10-29T22:49:32Z \
-      -X sigs.k8s.io/cri-tools/pkg/version.Version=v1.36.0-k3s1 \
-      -X github.com/containerd/containerd/v2/version.Version=v2.3.7-k3s1.36 \
+      -X k8s.io/component-base/version.buildDate=2026-10-29T22:47:29Z \
+      -X sigs.k8s.io/cri-tools/pkg/version.Version=v1.37.0-k3s1 \
+      -X github.com/containerd/containerd/v2/version.Version=v2.3.7-k3s1 \
       -X github.com/containerd/containerd/v2/version.Package=github.com/k3s-io/containerd/v2 \
       -X github.com/cloudnativelabs/kube-router/v2/pkg/version.Version=v2.11.1-k3s1 \
-      -X github.com/cloudnativelabs/kube-router/v2/pkg/version.BuildDate=2026-10-29T22:49:32Z \
+      -X github.com/cloudnativelabs/kube-router/v2/pkg/version.BuildDate=2026-10-29T22:47:29Z \
       -X github.com/Mirantis/cri-dockerd/cmd/version.Version=v0.3.19-k3s5 \
       -X github.com/Mirantis/cri-dockerd/cmd/version.GitCommit=HEAD \
-      -X github.com/Mirantis/cri-dockerd/cmd/version.BuildTime=2026-10-29T22:49:32Z \
+      -X github.com/Mirantis/cri-dockerd/cmd/version.BuildTime=2026-10-29T22:47:29Z \
       -X go.etcd.io/etcd/api/v3/version.GitSHA=HEAD \
       -X github.com/k3s-io/helm-controller/pkg/controllers/chart.DefaultJobImage=rancher/klipper-helm:v0.13.3-build20261021" \
       -o /out/k3s ./cmd/server && \
-    gocheck /out/k3s && /out/k3s --version | grep -q 'k3s version v1\.36\.6+k3s1 (fa45d6a5)'
+    gocheck /out/k3s && /out/k3s --version | grep -q 'k3s version v1\.37\.2+k3s1 (f6973cb8)'
 
 # containerd-shim-runc-v2 from k3s's containerd fork (scripts/build: TAGS with netcgo -> netgo, CGO).
 FROM gobuild AS shim-build
@@ -72,11 +73,11 @@ WORKDIR /ctrd
 COPY vendored/containerd-src/ .
 ENV CGO_ENABLED=1
 RUN go build -trimpath -tags "ctrd netgo osusergo providerless urfave_cli_no_docs apparmor seccomp" -ldflags "-s -w \
-      -X github.com/containerd/containerd/v2/version.Version=v2.3.7-k3s1.36 \
+      -X github.com/containerd/containerd/v2/version.Version=v2.3.7-k3s1 \
       -X github.com/containerd/containerd/v2/version.Package=github.com/k3s-io/containerd/v2" \
       -o /out/containerd-shim-runc-v2 ./cmd/containerd-shim-runc-v2 && gocheck /out/containerd-shim-runc-v2
 
-# runc v1.4.4 (CVE-2026-119101, high; k3s v1.36.6+k3s1 pins v1.4.2): upstream's Makefile `runc` target (PIE, BUILDTAGS
+# runc v1.4.4 (CVE-2026-119101, high; k3s v1.37.2+k3s1 pins v1.4.2): upstream's Makefile `runc` target (PIE, BUILDTAGS
 # "seccomp urfave_cli_no_docs", -X main.gitCommit).
 FROM gobuild AS runc-build
 WORKDIR /runc
@@ -95,31 +96,29 @@ RUN go build -trimpath -tags "ctrd netcgo osusergo providerless urfave_cli_no_do
       -X github.com/containernetworking/plugins/plugins/meta/flannel.Program=flannel \
       -X github.com/containernetworking/plugins/plugins/meta/flannel.Version=v1.9.0-flannel1+v0.28.10 \
       -X github.com/containernetworking/plugins/plugins/meta/flannel.Commit=HEAD \
-      -X github.com/containernetworking/plugins/plugins/meta/flannel.buildDate=2026-10-29T22:49:32Z" \
+      -X github.com/containernetworking/plugins/plugins/meta/flannel.buildDate=2026-10-29T22:47:29Z" \
       -o /out/cni . && gocheck /out/cni
 
 FROM gobuild AS etcdctl-build
 WORKDIR /etcd/etcdctl
 COPY vendored/etcd-src/ /etcd/
-RUN go build -trimpath -ldflags "-s -w -X go.etcd.io/etcd/api/v3/version.GitSHA=a334642" -o /out/etcdctl . && \
-    gocheck /out/etcdctl && /out/etcdctl version | grep -q 'etcdctl version: 3\.6\.15'
+RUN go build -trimpath -ldflags "-s -w -X go.etcd.io/etcd/api/v3/version.GitSHA=0a173d0" -o /out/etcdctl . && \
+    gocheck /out/etcdctl && /out/etcdctl version | grep -q 'etcdctl version: 3\.7\.3'
 
 FROM gobuild AS machine-build
 WORKDIR /machine
 COPY vendored/machine-src/ .
 RUN go build -trimpath -tags netgo -ldflags "-s -w \
-      -X github.com/rancher/machine/version.Version=v0.15.0-rancher145.4 \
-      -X github.com/rancher/machine/version.GitCommit=f0f90e1" -o /out/rancher-machine ./cmd/rancher-machine && \
-    gocheck /out/rancher-machine && /out/rancher-machine --version | grep -q 'v0\.15\.0-rancher145\.4'
+      -X github.com/rancher/machine/version.Version=v0.15.0-rancher146 \
+      -X github.com/rancher/machine/version.GitCommit=1990989" -o /out/rancher-machine ./cmd/rancher-machine && \
+    gocheck /out/rancher-machine && /out/rancher-machine --version | grep -q 'v0\.15\.0-rancher146'
 
+# The Harvester machine driver, the one node driver upstream's image ships. Since v2.16.0 upstream ships no Linode driver:
+# it is URL-based and disabled by default on new installations (v2.16.0 release notes, rancher/rancher#54574).
 FROM gobuild AS drivers-build
-COPY vendored/linode-src/ /linode/
 COPY vendored/harvester-src/ /harvester/
-RUN cd /linode && go build -trimpath -ldflags "-s -w \
-      -X github.com/linode/docker-machine-driver-linode/pkg/drivers/linode.VERSION=v0.1.16" \
-      -o /out/docker-machine-driver-linode . && \
-    cd /harvester && go build -trimpath -ldflags "-s -w -X main.VERSION=v1.1.2" -o /out/docker-machine-driver-harvester . && \
-    gocheck /out/docker-machine-driver-linode /out/docker-machine-driver-harvester
+RUN cd /harvester && go build -trimpath -ldflags "-s -w -X main.VERSION=v1.1.2" -o /out/docker-machine-driver-harvester . && \
+    gocheck /out/docker-machine-driver-harvester
 
 # The agent downloads Rancher serves from /assets to the nodes of the clusters it manages: rancher-system-agent for
 # linux amd64 and arm64, and the Windows wins agent and csi-proxy. Cross-compiled (CGO off) from source.
@@ -127,13 +126,13 @@ FROM gobuild AS agents-build
 COPY vendored/sysagent-src/ /sysagent/
 COPY vendored/wins-src/ /wins/
 COPY vendored/csiproxy-src/ /csiproxy/
-ARG SOURCE_DATE_EPOCH=1795906544
+ARG SOURCE_DATE_EPOCH=1796149501
 RUN cd /sysagent && for a in amd64 arm64; do GOARCH=$a go build -trimpath -ldflags "-s -w \
-      -X github.com/rancher/system-agent/pkg/version.Version=v0.15.4 \
-      -X github.com/rancher/system-agent/pkg/version.GitCommit=b48341e" -o /out/rancher-system-agent-$a . ; done && \
+      -X github.com/rancher/system-agent/pkg/version.Version=v0.16.0 \
+      -X github.com/rancher/system-agent/pkg/version.GitCommit=eb8b205" -o /out/rancher-system-agent-$a . ; done && \
     cd /wins && GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w \
-      -X github.com/rancher/wins/pkg/defaults.AppVersion=v0.15.4 \
-      -X github.com/rancher/wins/pkg/defaults.AppCommit=5fde881" -o /out/wins.exe ./cmd/ && \
+      -X github.com/rancher/wins/pkg/defaults.AppVersion=v0.16.0 \
+      -X github.com/rancher/wins/pkg/defaults.AppCommit=2db68cd" -o /out/wins.exe ./cmd/ && \
     cd /csiproxy && GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o /tmp/csi/bin/csi-proxy.exe ./cmd/csi-proxy && \
     : "${SOURCE_DATE_EPOCH:?SOURCE_DATE_EPOCH must be set for a reproducible build}" && \
     tar --sort=name --mtime=@"$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -C /tmp/csi -cf - bin \
@@ -164,7 +163,7 @@ RUN --mount=type=bind,source=vendored/debs,target=/tmp/debs \
            /var/cache/ldconfig/aux-cache /var/cache/fontconfig
 # Reproducibility: /etc/shadow field 3 is days-since-epoch AT BUILD TIME, so without the freeze the digest changes
 # with the calendar. ARG, never ENV: an ENV would persist into the image config and change the digest.
-ARG SOURCE_DATE_EPOCH=1795906544
+ARG SOURCE_DATE_EPOCH=1796149501
 # upstream's `base` stage: the rancher user + jail-accessors group, the state and jail directories, kubeconfig links.
 # /var/lib/ca-certificates/ca-bundle.pem is SUSE's CA bundle path, which upstream's jailer.sh copies into each driver
 # jail; on Ubuntu it links to the system bundle so the unmodified script works.
@@ -200,14 +199,19 @@ COPY --chown=rancher:rancher --from=agents-build /out/ /usr/share/rancher/ui-das
 COPY --chown=rancher:rancher vendored/assets/system-agent-install.sh vendored/assets/system-agent-uninstall.sh \
      vendored/assets/wins-agent-install.ps1 vendored/assets/wins-agent-uninstall.ps1 /usr/share/rancher/ui-dashboard/assets/
 COPY --chmod=0644 vendored/assets/kdm-data.json /var/lib/rancher-data/driver-metadata/data.json
-COPY --chown=root:root --chmod=0755 vendored/rancher-src/package/loglevel vendored/rancher-src/package/entrypoint.sh /usr/bin/
+COPY --chown=root:root --chmod=0755 vendored/rancher-src/package/loglevel /usr/bin/
+# upstream's `demo` target (the single-container image) installs package/entrypoint-demo.sh as /usr/bin/entrypoint.sh;
+# package/entrypoint.sh is the `server` target's, which needs a Kubernetes service account.
+COPY --chown=root:root --chmod=0755 vendored/rancher-src/package/entrypoint-demo.sh /usr/bin/entrypoint.sh
 COPY --from=rootlesskit-build /out/rootlesskit /usr/bin/rootlesskit
 # jailer.sh is upstream's with the two user-namespace fallbacks marked in it; kubectl-userns.sh enters the namespace for
 # `docker exec <container> kubectl ...`.
 COPY --chown=root:root --chmod=0755 jailer.sh rancher-entrypoint.sh rancher-webhook-guard.sh /usr/bin/
 COPY --chown=root:root --chmod=0755 kubectl-userns.sh /usr/local/bin/kubectl
-# The links upstream makes (k3s multicall + CNI multicall, reset-password/ensure-default-admin, driver links in the
-# asset directory), the two UI bundles unpacked where upstream unpacks them, and the bundled chart repositories.
+# The links upstream makes (k3s multicall + CNI multicall, reset-password/ensure-default-admin, the driver link in the
+# asset directory) and the two UI bundles unpacked where upstream unpacks them. Since v2.16.0 upstream bundles no chart
+# repositories: Rancher clones them at run time (with go-git, so the image needs no git) and keeps
+# /var/lib/rancher-data/local-catalogs empty, a volume for an air-gapped install's own bundled repositories.
 # upstream's entrypoint.sh moves the container's processes into /init and enables the cgroup-v2 controllers; that step
 # now runs only when the cgroup tree is writable by the entrypoint's user (it is under --privileged, inside the user
 # namespace too, once rootlesskit has evacuated the container's cgroup).
@@ -217,77 +221,69 @@ RUN sed -i 's|\[ -f /sys/fs/cgroup/cgroup.controllers \]; then|[ -f /sys/fs/cgro
     for l in containerd crictl ctr k3s-agent k3s-etcd-snapshot k3s-server kubectl; do ln -s k3s "$l"; done && \
     for l in bandwidth bridge firewall flannel host-local loopback portmap; do ln -s cni "$l"; done && \
     ln -s rancher reset-password && ln -s rancher ensure-default-admin && \
-    ln -s /opt/drivers/management-state/bin/docker-machine-driver-linode /usr/share/rancher/ui-dashboard/assets/ && \
     ln -s /opt/drivers/management-state/bin/docker-machine-driver-harvester /usr/share/rancher/ui-dashboard/assets/ && \
     mkdir -p /usr/share/rancher/ui-dashboard/api-ui /usr/share/rancher/ui-dashboard/dashboard
-# The UI bundles and chart tars are bind-mounted (read-only), so only their unpacked contents become image layers.
+# The UI bundles are bind-mounted (read-only), so only their unpacked contents become image layers.
 RUN --mount=type=bind,source=vendored/assets,target=/tmp/assets \
-    tar -xzf /tmp/assets/api-ui-1.1.11.tar.gz -C /usr/share/rancher/ui-dashboard/api-ui --strip-components=1 --no-same-owner && \
-    tar -xzf /tmp/assets/dashboard-v2.15.4.tar.gz -C /usr/share/rancher/ui-dashboard/dashboard --strip-components=2 --no-same-owner && \
+    tar -xzf /tmp/assets/api-ui-1.2.0.tar.gz -C /usr/share/rancher/ui-dashboard/api-ui --strip-components=1 --no-same-owner && \
+    tar -xzf /tmp/assets/dashboard-v2.16.0.tar.gz -C /usr/share/rancher/ui-dashboard/dashboard --strip-components=2 --no-same-owner && \
     cd /usr/share/rancher/ui-dashboard && \
     ln -s dashboard/index.html index.html && ln -s dashboard/robots.txt robots.txt && \
     ln -s dashboard/humans.txt humans.txt && ln -s dashboard/VERSION.txt VERSION.txt && \
-    mkdir -p /var/lib/rancher-data/local-catalogs/v2 && \
-    for t in /tmp/assets/catalog-*.tar; do tar -xf "$t" -C /var/lib/rancher-data/local-catalogs/v2 --no-same-owner; done && \
+    mkdir -p /var/lib/rancher-data/local-catalogs && \
     mkdir -p /var/lib/rancher/k3s/agent/images && \
     chown -R rancher:rancher /usr/share/rancher /var/lib/rancher-data /var/lib/rancher
 WORKDIR /var/lib/rancher
-ENV CATTLE_CHART_DEFAULT_BRANCH=release-v2.15 \
+ENV CATTLE_CHART_DEFAULT_BRANCH=release-v2.16 \
     CATTLE_PARTNER_CHART_DEFAULT_BRANCH=main \
     CATTLE_RKE2_CHART_DEFAULT_BRANCH=main \
-    CATTLE_MACHINE_VERSION=v0.15.0-rancher145.4 \
-    CATTLE_K3S_VERSION=v1.36.6+k3s1 \
-    CATTLE_MACHINE_PROVISION_IMAGE=rancher/machine:v0.15.0-rancher145.4 \
-    CATTLE_ETCD_VERSION=v3.6.15 \
-    DOCKER_MACHINE_LINODE_VERSION=v0.1.16 \
-    CATTLE_HELM_VERSION=v4.2.4 \
+    CATTLE_MACHINE_VERSION=v0.15.0-rancher146 \
+    CATTLE_K3S_VERSION=v1.37.2+k3s1 \
+    CATTLE_MACHINE_PROVISION_IMAGE=rancher/machine:v0.15.0-rancher146 \
+    CATTLE_ETCD_VERSION=v3.7.3 \
+    CATTLE_HELM_VERSION=v4.3.0 \
     DOCKER_MACHINE_HARVESTER_VERSION=v1.1.2 \
-    CATTLE_KDM_BRANCH=release-v2.15 \
-    CATTLE_WINS_AGENT_VERSION=v0.15.4 \
-    CATTLE_WINS_AGENT_INSTALL_SCRIPT=https://raw.githubusercontent.com/rancher/wins/v0.15.4/install.ps1 \
-    CATTLE_WINS_AGENT_UNINSTALL_SCRIPT=https://raw.githubusercontent.com/rancher/wins/v0.15.4/uninstall.ps1 \
-    CATTLE_WINS_AGENT_UPGRADE_IMAGE=rancher/wins:v0.15.4 \
+    CATTLE_KDM_BRANCH=release-v2.16 \
+    CATTLE_WINS_AGENT_VERSION=v0.16.0 \
+    CATTLE_WINS_AGENT_INSTALL_SCRIPT=https://raw.githubusercontent.com/rancher/wins/v0.16.0/install.ps1 \
+    CATTLE_WINS_AGENT_UNINSTALL_SCRIPT=https://raw.githubusercontent.com/rancher/wins/v0.16.0/uninstall.ps1 \
+    CATTLE_WINS_AGENT_UPGRADE_IMAGE=rancher/wins:v0.16.0 \
     CATTLE_CSI_PROXY_AGENT_VERSION=v1.1.3 \
-    CATTLE_SYSTEM_AGENT_VERSION=v0.15.4 \
+    CATTLE_SYSTEM_AGENT_VERSION=v0.16.0 \
     CATTLE_SYSTEM_AGENT_DOWNLOAD_PREFIX=https://github.com/rancher/system-agent/releases/download \
-    CATTLE_SYSTEM_AGENT_UPGRADE_IMAGE=rancher/system-agent:v0.15.4-suc \
+    CATTLE_SYSTEM_AGENT_UPGRADE_IMAGE=rancher/system-agent:v0.16.0-suc \
     CATTLE_SYSTEM_AGENT_INSTALLER_IMAGE=rancher/system-agent-installer- \
-    CATTLE_SYSTEM_AGENT_INSTALL_SCRIPT=https://github.com/rancher/system-agent/releases/download/v0.15.4/install.sh \
-    CATTLE_SYSTEM_AGENT_UNINSTALL_SCRIPT=https://github.com/rancher/system-agent/releases/download/v0.15.4/system-agent-uninstall.sh \
-    CATTLE_SYSTEM_UPGRADE_CONTROLLER_CHART_VERSION=110.0.0 \
+    CATTLE_SYSTEM_AGENT_INSTALL_SCRIPT=https://github.com/rancher/system-agent/releases/download/v0.16.0/install.sh \
+    CATTLE_SYSTEM_AGENT_UNINSTALL_SCRIPT=https://github.com/rancher/system-agent/releases/download/v0.16.0/system-agent-uninstall.sh \
+    CATTLE_SYSTEM_UPGRADE_CONTROLLER_CHART_VERSION=111.0.2 \
     CATTLE_AKS_OPERATOR_VERSION= \
     CATTLE_EKS_OPERATOR_VERSION= \
     CATTLE_GKE_OPERATOR_VERSION= \
     CATTLE_ALI_OPERATOR_VERSION= \
-    CATTLE_FLEET_MIN_VERSION= \
-    CATTLE_FLEET_VERSION=110.0.4+up0.16.4 \
-    CATTLE_RANCHER_WEBHOOK_VERSION=110.0.5+up0.11.5 \
-    CATTLE_REMOTEDIALER_PROXY_VERSION=110.0.4+up0.8.4 \
-    CATTLE_RANCHER_TURTLES_VERSION=110.0.4+up0.27.4 \
-    CATTLE_CSP_ADAPTER_MIN_VERSION=110.0.1+up10.0.1 \
-    CATTLE_DASHBOARD_UI_VERSION=v2.15.4 \
-    CATTLE_CLI_VERSION=v2.15.4 \
+    CATTLE_DASHBOARD_UI_VERSION=v2.16.0 \
+    CATTLE_CLI_VERSION=v2.16.0 \
     CATTLE_BASE_UI_BRAND= \
     CATTLE_BASE_RKE2_PROVISIONING_PRIME_DEFAULT= \
     CATTLE_BASE_CLUSTER_AUTOSCALER_CHART_REPOSITORY= \
     CATTLE_BASE_CLUSTER_AUTOSCALER_IMAGE= \
-    CATTLE_API_UI_VERSION=1.1.11 \
+    CATTLE_API_UI_VERSION=1.2.0 \
     AUDIT_LOG_PATH=/var/log/auditlog/rancher-api-audit.log \
     AUDIT_LOG_MAXAGE=10 \
     AUDIT_LOG_MAXBACKUP=10 \
     AUDIT_LOG_MAXSIZE=100 \
     AUDIT_LEVEL=0 \
-    CATTLE_CLI_URL_DARWIN=https://releases.rancher.com/cli2/v2.15.4/rancher-darwin-amd64-v2.15.4.tar.gz \
-    CATTLE_CLI_URL_LINUX=https://releases.rancher.com/cli2/v2.15.4/rancher-linux-amd64-v2.15.4.tar.gz \
-    CATTLE_CLI_URL_WINDOWS=https://releases.rancher.com/cli2/v2.15.4/rancher-windows-386-v2.15.4.zip \
+    CATTLE_CLI_URL_DARWIN=https://releases.rancher.com/cli2/v2.16.0/rancher-darwin-amd64-v2.16.0.tar.gz \
+    CATTLE_CLI_URL_LINUX=https://releases.rancher.com/cli2/v2.16.0/rancher-linux-amd64-v2.16.0.tar.gz \
+    CATTLE_CLI_URL_WINDOWS=https://releases.rancher.com/cli2/v2.16.0/rancher-windows-386-v2.16.0.zip \
     ETCDCTL_API=3 \
     SSL_CERT_DIR=/etc/rancher/ssl \
     ETCD_UNSUPPORTED_ARCH= \
     CATTLE_BASE_REGISTRY= \
     RANCHER_VERSION_TYPE= \
-    CATTLE_SERVER_VERSION=v2.15.4 \
-    CATTLE_AGENT_IMAGE=registry.rancher.com/rancher/rancher-agent:v2.15.4 \
+    CATTLE_SERVER_VERSION=v2.16.0 \
+    CATTLE_AGENT_IMAGE=rancher/rancher-agent:v2.16.0 \
     CATTLE_SERVER_IMAGE=readystack/rancher
+VOLUME /var/lib/rancher-data/local-catalogs
 VOLUME /var/lib/rancher
 VOLUME /var/lib/kubelet
 VOLUME /var/lib/cni
@@ -304,8 +300,8 @@ ENTRYPOINT ["/usr/bin/rancher-entrypoint.sh"]
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.title="Rancher"
 LABEL org.opencontainers.image.source="https://github.com/readystack-dev/rancher"
-LABEL org.opencontainers.image.version="v2.15.4-CE-ubuntu24.04-r1"
-LABEL org.opencontainers.image.revision="ce34ff101b71dce516e898cabc819d3fad87f4da"
+LABEL org.opencontainers.image.version="v2.16.0-CE-ubuntu24.04-r1"
+LABEL org.opencontainers.image.revision="f8f1c1deec3b62634a6f68255858cfa7dc7f86c2"
 LABEL readystack.upstream.source="https://github.com/rancher/rancher.git"
 LABEL org.opencontainers.image.url="https://readystack.dev/products/rancher"
 LABEL org.opencontainers.image.documentation="https://github.com/readystack-dev/rancher#readme"

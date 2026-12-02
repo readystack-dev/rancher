@@ -1,5 +1,6 @@
 #!/bin/bash
-# upstream rancher/rancher v2.15.4 package/jailer.sh (unchanged since v2.15.2) with two ReadyStack changes for the non-root image (marked below):
+# upstream rancher/rancher v2.16.0 package/jailer.sh (v2.15.4's without the ssh hard link: v2.16.0's image ships no ssh) with two
+# ReadyStack changes for the non-root image (marked below):
 # hard links to root-owned files fall back to copies, and /dev nodes are bind-mounted when mknod is refused.
 set -e
 
@@ -58,9 +59,6 @@ cp -r -l /opt/drivers/management-state/bin /opt/jail/$NAME/var/lib/rancher/manag
 
 # Hard link rancher-machine into the jail
 cp -l /usr/bin/rancher-machine /opt/jail/$NAME/usr/bin 2>/dev/null || cp /usr/bin/rancher-machine /opt/jail/$NAME/usr/bin  # a hard link to a root-owned file is refused in a user namespace (protected_hardlinks)
-
-# Hard link ssh into the jail
-cp -l /usr/bin/ssh /opt/jail/$NAME/usr/bin 2>/dev/null || cp /usr/bin/ssh /opt/jail/$NAME/usr/bin  # a hard link to a root-owned file is refused in a user namespace (protected_hardlinks)
 
 # Hard link nc into the jail
 cp -l /usr/bin/nc /opt/jail/$NAME/usr/bin 2>/dev/null || cp /usr/bin/nc /opt/jail/$NAME/usr/bin  # a hard link to a root-owned file is refused in a user namespace (protected_hardlinks)
