@@ -126,7 +126,7 @@ FROM gobuild AS agents-build
 COPY vendored/sysagent-src/ /sysagent/
 COPY vendored/wins-src/ /wins/
 COPY vendored/csiproxy-src/ /csiproxy/
-ARG SOURCE_DATE_EPOCH=1796149501
+ARG SOURCE_DATE_EPOCH=1796190882
 RUN cd /sysagent && for a in amd64 arm64; do GOARCH=$a go build -trimpath -ldflags "-s -w \
       -X github.com/rancher/system-agent/pkg/version.Version=v0.16.0 \
       -X github.com/rancher/system-agent/pkg/version.GitCommit=eb8b205" -o /out/rancher-system-agent-$a . ; done && \
@@ -146,7 +146,7 @@ COPY vendored/rootlesskit-src/ .
 RUN go build -trimpath -ldflags "-s -w" -o /out/rootlesskit ./cmd/rootlesskit && \
     gocheck /out/rootlesskit && /out/rootlesskit --version | grep -q 'rootlesskit version 3\.3\.0'
 
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+FROM ubuntu:24.04@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2
 ENV DEBIAN_FRONTEND=noninteractive
 # Offline apt: dpkg-install the vendored closure (CVE upgrades + runtime packages) with no network; --skip-same-version
 # passes for Pre-Depends chains, then fail closed unless every vendored deb is ii at its vendored version (L-A106). The
@@ -163,7 +163,7 @@ RUN --mount=type=bind,source=vendored/debs,target=/tmp/debs \
            /var/cache/ldconfig/aux-cache /var/cache/fontconfig
 # Reproducibility: /etc/shadow field 3 is days-since-epoch AT BUILD TIME, so without the freeze the digest changes
 # with the calendar. ARG, never ENV: an ENV would persist into the image config and change the digest.
-ARG SOURCE_DATE_EPOCH=1796149501
+ARG SOURCE_DATE_EPOCH=1796190882
 # upstream's `base` stage: the rancher user + jail-accessors group, the state and jail directories, kubeconfig links.
 # /var/lib/ca-certificates/ca-bundle.pem is SUSE's CA bundle path, which upstream's jailer.sh copies into each driver
 # jail; on Ubuntu it links to the system bundle so the unmodified script works.
@@ -300,7 +300,7 @@ ENTRYPOINT ["/usr/bin/rancher-entrypoint.sh"]
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.title="Rancher"
 LABEL org.opencontainers.image.source="https://github.com/readystack-dev/rancher"
-LABEL org.opencontainers.image.version="v2.16.0-CE-ubuntu24.04-r1"
+LABEL org.opencontainers.image.version="v2.16.0-CE-ubuntu24.04-r2"
 LABEL org.opencontainers.image.revision="f8f1c1deec3b62634a6f68255858cfa7dc7f86c2"
 LABEL readystack.upstream.source="https://github.com/rancher/rancher.git"
 LABEL org.opencontainers.image.url="https://readystack.dev/products/rancher"

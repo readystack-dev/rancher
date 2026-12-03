@@ -160,7 +160,7 @@ RUN apt-get update && apt-get -y --download-only --no-install-recommends install
 # util-linux and findutils are in Ubuntu's base already) plus the userland k3s needs from the host
 # image (upstream copies k3s-root's iptables/ip/ipset/conntrack/ethtool/pigz/blkid/losetup builds), and uidmap (newuidmap,
 # newgidmap) + slirp4netns for the non-root user namespace.
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 AS debvendor
+FROM ubuntu:24.04@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2 AS debvendor
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get -y --download-only --no-install-recommends dist-upgrade && \

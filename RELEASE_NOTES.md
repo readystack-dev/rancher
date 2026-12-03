@@ -1,18 +1,18 @@
-# Rancher v2.16.0 — ReadyStack release `v2.16.0-CE-ubuntu24.04-r1`
+# Rancher v2.16.0 — ReadyStack release `v2.16.0-CE-ubuntu24.04-r2`
 
-Generated 2026-12-02 from this release's build records and strategy. Statements that come from a single record name it in brackets; the others come from this release's strategy and build log.
+Generated 2026-12-03 from this release's build records and strategy. Statements that come from a single record name it in brackets; the others come from this release's strategy and build log.
 
 ## Release
 
-- **Image:** `readystack/rancher:v2.16.0-CE-ubuntu24.04-r1` (linux/amd64). Index digest `sha256:012596ca567d3cc57ac0125bc4d356cab5f3fa502947fc43d81a826447a8200d` [`docs/provenance/LOCKED_DIGEST.txt`].
-- **Image manifest digest:** `sha256:3aa109582d9c747d666e549471788d9f8d87c183eb90ff1b2654283989347fdc` [`TARGET_DIGEST.txt`].
+- **Image:** `readystack/rancher:v2.16.0-CE-ubuntu24.04-r2` (linux/amd64). Index digest `sha256:c45330d60a92d21f48ad37932a85916479666cd783c40c79bc99f14124605580` [`docs/provenance/LOCKED_DIGEST.txt`].
+- **Image manifest digest:** `sha256:d2fd0ad415e68501cd02a1befe10bae9cd4c8e938db84ad13f30e9e7084e3d90` [`TARGET_DIGEST.txt`].
 - **Upstream:** Rancher v2.16.0 built from source at `v2.16.0` of https://github.com/rancher/rancher — upstream notes: https://github.com/rancher/rancher/releases/tag/v2.16.0 [`docs/provenance/BUILD_RECIPE.json`].
 - **Build:** `source-rebuild-go`, compiled offline with `--network=none`.
-- **Supersedes:** ReadyStack release `v2.15.4-CE-ubuntu24.04-r1`.
+- **Supersedes:** ReadyStack release `v2.16.0-CE-ubuntu24.04-r1`.
 
 ## What changed in this release
 
-- Upstream version v2.15.4 → v2.16.0.
+- Upstream version unchanged (v2.16.0); ReadyStack rebuild.
 - Minimum dependency versions ReadyStack enforces on top of upstream (raised only where upstream's own version was lower); shipped versions from the SBOM [`docs/sbom/SBOM.json`]:
   - `golang.org/x/crypto` at least `v0.56.0`: not raised, upstream already pins `v0.59.0` (shipped: `v0.56.0`)
   - `golang.org/x/net` at least `v0.62.0`: not raised, upstream already pins `v0.62.0` (shipped: `v0.62.0`)
@@ -20,44 +20,44 @@ Generated 2026-12-02 from this release's build records and strategy. Statements 
   - `golang.org/x/mod` at least `v0.40.0`: not raised, upstream already pins `v0.42.0` (shipped: `v0.41.0`)
   - `google.golang.org/grpc` at least `v1.83.2`: not raised, upstream already pins `v1.85.0` (shipped: `v1.83.2`)
   - `github.com/moby/sys/user` at least `v0.4.1` (shipped: `v0.4.1`)
-  - `github.com/pion/dtls/v3` at least `v3.1.13` (shipped: `v3.1.13`)
+  - `github.com/pion/dtls/v3` at least `v3.1.13` (shipped: `v3.1.14`)
   - `github.com/pion/stun/v3` at least `v3.1.5` (shipped: `v3.1.5`)
   - `github.com/quic-go/webtransport-go` at least `v0.11.1` (shipped: `v0.11.1`)
   - `github.com/kube-logging/logging-operator` at least `v0.0.0-20260608145523-cf437d7f1e05` (shipped: `v0.0.0-20260608145523-cf437d7f1e05`)
   - `go.opentelemetry.io/otel` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
   - `go.opentelemetry.io/otel/sdk` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
   - `go.opentelemetry.io/otel/trace` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
-- This release moves Rancher from 2.15.4 to 2.16.0, a release of upstream's newer 2.16.x line. Upstream's release notes list what changed: https://github.com/rancher/rancher/releases/tag/v2.16.0
+- Rancher v2.16.0 is unchanged from the release this supersedes (v2.16.0-CE-ubuntu24.04-r1); this release rebuilds it. Changes: github.com/pion/dtls/v3 moves from 3.1.13 to v3.1.14 (CVE-2026-135389, critical: GHSA-hhpj-h56m-9f2p; CVE-2026-135390, high: GHSA-cqhp-ggp7-58qj). Settings, ports and data volumes are those of v2.16.0-CE-ubuntu24.04-r1: replace the container with this image on the same volumes.
 
-## Security status at release (measured 2026-12-01)
+## Security status at release (measured 2026-12-03)
 
 - **Docker Scout:** 0 fixable critical/high vulnerabilities after 1 OpenVEX statement of ours (`docs/security/VEX.openvex.json`; Docker Scout's default policy does not read them and counts it as fixable); runs as `rancher` (non-root); SBOM + provenance attestations present (SPDX SBOM + SLSA v1) [`docs/provenance/SCOUT_VERDICT.json`].
 - **OSV cross-check:** no fixable critical/high vulnerability beyond Docker Scout's findings.
-- **Signature:** cosign signature verified by ReadyStack's release gate before publishing; check it yourself with `cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r1` (signatures are recorded in the public Sigstore transparency log).
+- **Signature:** cosign signature verified by ReadyStack's release gate before publishing; check it yourself with `cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r2` (signatures are recorded in the public Sigstore transparency log).
 - **ReadyStack release check at release:** passed (ReadyStack's own test, not a Docker Scout grade). Vulnerabilities are disclosed every day and the image never changes, so it is re-checked daily, beside Docker Scout's own dated grade, at https://readystack.dev/queue.
 
 ## Reproducibility
 
-Rebuilds offline from this archive to the identical image digest `sha256:3aa109582d9c747d666e549471788d9f8d87c183eb90ff1b2654283989347fdc`: run `./BUILD_OFFLINE.sh`, then `./VERIFY_OFFLINE.sh` (add `--online` to confirm the Docker Hub tag holds the same digest). Before publishing, ReadyStack rebuilt the kit with `./BUILD_OFFLINE.sh` and compared the result with the published digest [`docs/provenance/REPRO_VERIFICATION.json`], then ran `./BUILD_OFFLINE.sh` and `./VERIFY_OFFLINE.sh` from this archive (without `--online`).
+Rebuilds offline from this archive to the identical image digest `sha256:d2fd0ad415e68501cd02a1befe10bae9cd4c8e938db84ad13f30e9e7084e3d90`: run `./BUILD_OFFLINE.sh`, then `./VERIFY_OFFLINE.sh` (add `--online` to confirm the Docker Hub tag holds the same digest). Before publishing, ReadyStack rebuilt the kit with `./BUILD_OFFLINE.sh` and compared the result with the published digest [`docs/provenance/REPRO_VERIFICATION.json`], then ran `./BUILD_OFFLINE.sh` and `./VERIFY_OFFLINE.sh` from this archive (without `--online`).
 
 ## Validation
 
-- 15 of 15 use cases passed (15 authored) against the running image [`docs/validation/test-results.json`].
+- 16 of 16 use cases passed (16 authored) against the running image [`docs/validation/test-results.json`].
 
 ## Known issues
 
-- **low** (ReadyStack package): The bundled system-upgrade-controller never starts on this release: its pod stays in ContainerCreating (`mkdir /etc/pki: permission denied`) [`RSD-rancher-3918b4eee4`] (carried from `v2.15.2-CE-ubuntu24.04-r1`, recorded there as `RSD-rancher-4c17b49a79`)
+- **low** (ReadyStack package): The bundled system-upgrade-controller never starts on this release: its pod stays in ContainerCreating (`mkdir /etc/pki: permission denied`) [`RSD-rancher-ffae6989ee`] (carried from `v2.15.2-CE-ubuntu24.04-r1`, recorded there as `RSD-rancher-4c17b49a79`)
 
 ## Defects fixed
 
-- 13 problems found before release and fixed before it shipped (13 by review); each is listed in `docs/defects/defects.json`.
+- 6 problems found before release and fixed before it shipped (6 by review); each is listed in `docs/defects/defects.json`.
 
 ## Verify this archive
 
 ```
 sha256sum -c CHECKSUMS.sha256
 ./BUILD_OFFLINE.sh && ./VERIFY_OFFLINE.sh --online
-cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r1
+cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r2
 ```
 
 ReadyStack records every signature in the public Sigstore transparency log (Rekor), so the command needs no extra flags.

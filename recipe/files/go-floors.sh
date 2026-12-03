@@ -25,7 +25,7 @@ github.com/nats-io/nats-server/v2 v2.14.3
 go.opentelemetry.io/otel v1.47.0
 go.opentelemetry.io/otel/sdk v1.47.0
 go.opentelemetry.io/otel/trace v1.47.0
-github.com/pion/dtls/v3 v3.1.13
+github.com/pion/dtls/v3 v3.1.14
 '
 # Per-tree floors (FLOORS_EXTRA="module=version ...", set by the stage): modules only one tree links, kept out of the shared list because the
 # shared list would also raise them in trees that do not link them (raising cel-go 0.17 -> 0.29 in the containerd fork,
