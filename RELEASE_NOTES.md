@@ -1,14 +1,14 @@
-# Rancher v2.16.0 — ReadyStack release `v2.16.0-CE-ubuntu24.04-r2`
+# Rancher v2.16.0 — ReadyStack release `v2.16.0-CE-ubuntu24.04-r3`
 
-Generated 2026-12-03 from this release's build records and strategy. Statements that come from a single record name it in brackets; the others come from this release's strategy and build log.
+Generated 2026-12-09 from this release's build records and strategy. Statements that come from a single record name it in brackets; the others come from this release's strategy and build log.
 
 ## Release
 
-- **Image:** `readystack/rancher:v2.16.0-CE-ubuntu24.04-r2` (linux/amd64). Index digest `sha256:c45330d60a92d21f48ad37932a85916479666cd783c40c79bc99f14124605580` [`docs/provenance/LOCKED_DIGEST.txt`].
-- **Image manifest digest:** `sha256:d2fd0ad415e68501cd02a1befe10bae9cd4c8e938db84ad13f30e9e7084e3d90` [`TARGET_DIGEST.txt`].
+- **Image:** `readystack/rancher:v2.16.0-CE-ubuntu24.04-r3` (linux/amd64). Index digest `sha256:200a1d4a29bd2ce6ca6ad90cbc3870bfb7654032b64a5406de4963e6288ee54e` [`docs/provenance/LOCKED_DIGEST.txt`].
+- **Image manifest digest:** `sha256:9f4c7d2c8f4c0108f87046506d835388c04818a7006693f29b111e95ba0b460b` [`TARGET_DIGEST.txt`].
 - **Upstream:** Rancher v2.16.0 built from source at `v2.16.0` of https://github.com/rancher/rancher — upstream notes: https://github.com/rancher/rancher/releases/tag/v2.16.0 [`docs/provenance/BUILD_RECIPE.json`].
 - **Build:** `source-rebuild-go`, compiled offline with `--network=none`.
-- **Supersedes:** ReadyStack release `v2.16.0-CE-ubuntu24.04-r1`.
+- **Supersedes:** ReadyStack release `v2.16.0-CE-ubuntu24.04-r2`.
 
 ## What changed in this release
 
@@ -27,18 +27,18 @@ Generated 2026-12-03 from this release's build records and strategy. Statements 
   - `go.opentelemetry.io/otel` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
   - `go.opentelemetry.io/otel/sdk` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
   - `go.opentelemetry.io/otel/trace` at least `v1.47.0`: not raised, upstream already pins `v1.47.0` (shipped: `v1.47.0`)
-- Rancher v2.16.0 is unchanged from the release this supersedes (v2.16.0-CE-ubuntu24.04-r1); this release rebuilds it. Changes: github.com/pion/dtls/v3 moves from 3.1.13 to v3.1.14 (CVE-2026-135389, critical: GHSA-hhpj-h56m-9f2p; CVE-2026-135390, high: GHSA-cqhp-ggp7-58qj). Settings, ports and data volumes are those of v2.16.0-CE-ubuntu24.04-r1: replace the container with this image on the same volumes.
+- Rancher v2.16.0 is unchanged from the release this supersedes (v2.16.0-CE-ubuntu24.04-r2); this release rebuilds it. Changes: libc6 moves from 2.39-0ubuntu8.12 to 2.39-0ubuntu8.13 (CVE-2026-136270). Settings, ports and data volumes are those of v2.16.0-CE-ubuntu24.04-r2: replace the container with this image on the same volumes.
 
-## Security status at release (measured 2026-12-03)
+## Security status at release (measured 2026-12-09)
 
 - **Docker Scout:** 0 fixable critical/high vulnerabilities after 1 OpenVEX statement of ours (`docs/security/VEX.openvex.json`; Docker Scout's default policy does not read them and counts it as fixable); runs as `rancher` (non-root); SBOM + provenance attestations present (SPDX SBOM + SLSA v1) [`docs/provenance/SCOUT_VERDICT.json`].
 - **OSV cross-check:** no fixable critical/high vulnerability beyond Docker Scout's findings.
-- **Signature:** cosign signature verified by ReadyStack's release gate before publishing; check it yourself with `cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r2` (signatures are recorded in the public Sigstore transparency log).
+- **Signature:** cosign signature verified by ReadyStack's release gate before publishing; check it yourself with `cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r3` (signatures are recorded in the public Sigstore transparency log).
 - **ReadyStack release check at release:** passed (ReadyStack's own test, not a Docker Scout grade). Vulnerabilities are disclosed every day and the image never changes, so it is re-checked daily, beside Docker Scout's own dated grade, at https://readystack.dev/queue.
 
 ## Reproducibility
 
-Rebuilds offline from this archive to the identical image digest `sha256:d2fd0ad415e68501cd02a1befe10bae9cd4c8e938db84ad13f30e9e7084e3d90`: run `./BUILD_OFFLINE.sh`, then `./VERIFY_OFFLINE.sh` (add `--online` to confirm the Docker Hub tag holds the same digest). Before publishing, ReadyStack rebuilt the kit with `./BUILD_OFFLINE.sh` and compared the result with the published digest [`docs/provenance/REPRO_VERIFICATION.json`], then ran `./BUILD_OFFLINE.sh` and `./VERIFY_OFFLINE.sh` from this archive (without `--online`).
+Rebuilds offline from this archive to the identical image digest `sha256:9f4c7d2c8f4c0108f87046506d835388c04818a7006693f29b111e95ba0b460b`: run `./BUILD_OFFLINE.sh`, then `./VERIFY_OFFLINE.sh` (add `--online` to confirm the Docker Hub tag holds the same digest). Before publishing, ReadyStack rebuilt the kit with `./BUILD_OFFLINE.sh` and compared the result with the published digest [`docs/provenance/REPRO_VERIFICATION.json`], then ran `./BUILD_OFFLINE.sh` and `./VERIFY_OFFLINE.sh` from this archive (without `--online`).
 
 ## Validation
 
@@ -46,18 +46,18 @@ Rebuilds offline from this archive to the identical image digest `sha256:d2fd0ad
 
 ## Known issues
 
-- **low** (ReadyStack package): The bundled system-upgrade-controller never starts on this release: its pod stays in ContainerCreating (`mkdir /etc/pki: permission denied`) [`RSD-rancher-ffae6989ee`] (carried from `v2.15.2-CE-ubuntu24.04-r1`, recorded there as `RSD-rancher-4c17b49a79`)
+- **low** (ReadyStack package): The bundled system-upgrade-controller never starts on this release: its pod stays in ContainerCreating (`mkdir /etc/pki: permission denied`) [`RSD-rancher-8a8e898779`] (carried from `v2.15.2-CE-ubuntu24.04-r1`, recorded there as `RSD-rancher-4c17b49a79`)
 
 ## Defects fixed
 
-- 6 problems found before release and fixed before it shipped (6 by review); each is listed in `docs/defects/defects.json`.
+- 8 problems found before release and fixed before it shipped (8 by review); each is listed in `docs/defects/defects.json`.
 
 ## Verify this archive
 
 ```
 sha256sum -c CHECKSUMS.sha256
 ./BUILD_OFFLINE.sh && ./VERIFY_OFFLINE.sh --online
-cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r2
+cosign verify --key https://readystack.dev/keys/cosign.pub readystack/rancher:v2.16.0-CE-ubuntu24.04-r3
 ```
 
 ReadyStack records every signature in the public Sigstore transparency log (Rekor), so the command needs no extra flags.

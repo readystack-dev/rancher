@@ -99,7 +99,7 @@
     }
   ],
   "build_method": "source-rebuild-go",
-  "chain_id": 1396,
+  "chain_id": 1508,
   "dep_bumps": [
     {
       "module": "golang.org/x/crypto",
@@ -170,8 +170,8 @@
   "expected_residuals": [],
   "images": [
     {
-      "digest": "sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea",
-      "ref": "golang:1.27.4-bookworm",
+      "digest": "sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
+      "ref": "golang:1.27.5-bookworm",
       "role": "offline_builder"
     }
   ],
@@ -209,9 +209,9 @@
     "module": "github.com/rancher/rancher",
     "ref": "v2.16.0",
     "repo": "https://github.com/rancher/rancher.git",
-    "source_date_epoch": 1796190882,
+    "source_date_epoch": 1796775885,
     "source_date_epoch_basis": "release-cut",
-    "source_date_epoch_provenance": "the time release v2.16.0-CE-ubuntu24.04-r2 was cut (2026-12-02T05:54:42Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit f8f1c1deec3b, dated 2026-11-30T14:20:06Z (source.commit_epoch)."
+    "source_date_epoch_provenance": "the time release v2.16.0-CE-ubuntu24.04-r3 was cut (2026-12-09T00:24:45Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit f8f1c1deec3b, dated 2026-11-30T14:20:06Z (source.commit_epoch)."
   },
   "version": "v2.16.0"
 }

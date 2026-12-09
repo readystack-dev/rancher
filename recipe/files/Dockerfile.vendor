@@ -29,7 +29,7 @@
 # =====================================================================
 
 # --- Go source trees ------------------------------------------------------------------------------
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS gosrc
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS gosrc
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
 COPY --chmod=0755 go-floors.sh /usr/local/bin/go-floors
 # clone <repo> <tag> <commit> <dir>: a shallow clone at the tag, failing unless the tag still names the pinned commit.
@@ -150,7 +150,7 @@ RUN curl -fsSL --retry 3 -o system-agent-install.sh https://github.com/rancher/s
     ls -la /assets
 
 # --- Debian build debs for the pinned golang builder (CGO + libseccomp for runc and k3s) ----------------
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS builddebvendor
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS builddebvendor
 RUN apt-get update && apt-get -y --download-only --no-install-recommends install libseccomp-dev pkg-config && \
     mkdir -p /debs && cp /var/cache/apt/archives/*.deb /debs/ && ls /debs
 

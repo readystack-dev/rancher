@@ -1,9 +1,9 @@
 {
   "bases": [
     {
-      "digest": "sha256:fb7cceb528b47141eccd9b60bf3cbd27d5ef5f8cf5b7d338bec866da495b50dc",
-      "layout": "bases/golang_1.27.4-bookworm_4fa7c968ba93.oci",
-      "ref": "golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea"
+      "digest": "sha256:98a349c745bacbe5a9d82c4bdf1547eae9ce476a7e40a950b9b3fde86dc958f4",
+      "layout": "bases/golang_1.27.5-bookworm_d4287285014a.oci",
+      "ref": "golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f"
     },
     {
       "digest": "sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486",
@@ -21,8 +21,8 @@
     "context": ".",
     "dockerfile": "Dockerfile.offline.pinned",
     "mtime_policy": "clamp",
-    "source_date_epoch": 1796190882,
-    "tree_hash": "sha256:37080b35804c66a5f423ae0da06fcdda10e5fe3b94b86af23dbfccaa66e9b614"
+    "source_date_epoch": 1796775885,
+    "tree_hash": "sha256:f8817cc7001da900677532623a4a4af94937218bbce1d9fd1c8fb32d21d22f34"
   },
   "probe": {
     "http_path": "/healthz",
@@ -31,8 +31,8 @@
   },
   "schema": "readystack-rebuild-bundle/v0.1",
   "subject": {
-    "config_digest": "sha256:ef94d09ff75f5d7d43e321b96acd3ef3fe696d4dd90819d4c27fdeb3cd8e75cb",
-    "image_manifest_digest": "sha256:d2fd0ad415e68501cd02a1befe10bae9cd4c8e938db84ad13f30e9e7084e3d90",
-    "name": "docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r2"
+    "config_digest": "sha256:3efd598bd0f10a7f7fd4b55333c54add26db2f64657a64180602e7c30795ad12",
+    "image_manifest_digest": "sha256:9f4c7d2c8f4c0108f87046506d835388c04818a7006693f29b111e95ba0b460b",
+    "name": "docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r3"
   }
 }

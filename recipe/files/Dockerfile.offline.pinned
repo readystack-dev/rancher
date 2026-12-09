@@ -14,7 +14,7 @@
 # but NON-ROOT: the image user is `rancher` (uid 1001) and rancher-entrypoint.sh runs upstream's entrypoint, Rancher and
 # k3s inside a rootlesskit user namespace (rancher-entrypoint.sh explains; --user 0 gives upstream's root mode).
 # =====================================================================
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS gobuild
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS gobuild
 # libseccomp-dev for runc and k3s (both built with seccomp support, as upstream builds them), dpkg'd offline.
 RUN --mount=type=bind,source=vendored/builddebs,target=/tmp/builddebs dpkg -i /tmp/builddebs/*.deb
 ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS="-mod=vendor -buildvcs=false" GOPROXY=off CGO_ENABLED=0
@@ -22,7 +22,7 @@ ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS="-mod=vendor -buildvcs=false" GOPROXY=o
 # compile RUN, and it also empties the Go build cache, so no stage's layer keeps its cache: with it, the twelve compile
 # stages' layers held well over 100 GB on the build host (<redacted: internal host> ran out of disk at build_kit, chain 618).
 RUN printf '%s\n' '#!/bin/sh' 'set -eu' 'for b in "$@"; do v=$(go version "$b" | awk "{print \$2}"); echo "$b: $v";' \
-      '[ "$(printf "%s\n%s\n" go1.27.4 "$v" | sort -V | head -n1)" = go1.27.4 ] || { echo "$b built with $v < go1.27.4" >&2; exit 1; }; done' \
+      '[ "$(printf "%s\n%s\n" go1.27.5 "$v" | sort -V | head -n1)" = go1.27.5 ] || { echo "$b built with $v < go1.27.5" >&2; exit 1; }; done' \
       'go clean -cache' > /usr/local/bin/gocheck && chmod 0755 /usr/local/bin/gocheck
 
 # rancher server: upstream's server-build stage (TAGS=k8s, -X version.Version / version.GitCommit, static).
@@ -126,7 +126,7 @@ FROM gobuild AS agents-build
 COPY vendored/sysagent-src/ /sysagent/
 COPY vendored/wins-src/ /wins/
 COPY vendored/csiproxy-src/ /csiproxy/
-ARG SOURCE_DATE_EPOCH=1796190882
+ARG SOURCE_DATE_EPOCH=1796775885
 RUN cd /sysagent && for a in amd64 arm64; do GOARCH=$a go build -trimpath -ldflags "-s -w \
       -X github.com/rancher/system-agent/pkg/version.Version=v0.16.0 \
       -X github.com/rancher/system-agent/pkg/version.GitCommit=eb8b205" -o /out/rancher-system-agent-$a . ; done && \
@@ -163,7 +163,7 @@ RUN --mount=type=bind,source=vendored/debs,target=/tmp/debs \
            /var/cache/ldconfig/aux-cache /var/cache/fontconfig
 # Reproducibility: /etc/shadow field 3 is days-since-epoch AT BUILD TIME, so without the freeze the digest changes
 # with the calendar. ARG, never ENV: an ENV would persist into the image config and change the digest.
-ARG SOURCE_DATE_EPOCH=1796190882
+ARG SOURCE_DATE_EPOCH=1796775885
 # upstream's `base` stage: the rancher user + jail-accessors group, the state and jail directories, kubeconfig links.
 # /var/lib/ca-certificates/ca-bundle.pem is SUSE's CA bundle path, which upstream's jailer.sh copies into each driver
 # jail; on Ubuntu it links to the system bundle so the unmodified script works.
@@ -300,7 +300,7 @@ ENTRYPOINT ["/usr/bin/rancher-entrypoint.sh"]
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.title="Rancher"
 LABEL org.opencontainers.image.source="https://github.com/readystack-dev/rancher"
-LABEL org.opencontainers.image.version="v2.16.0-CE-ubuntu24.04-r2"
+LABEL org.opencontainers.image.version="v2.16.0-CE-ubuntu24.04-r3"
 LABEL org.opencontainers.image.revision="f8f1c1deec3b62634a6f68255858cfa7dc7f86c2"
 LABEL readystack.upstream.source="https://github.com/rancher/rancher.git"
 LABEL org.opencontainers.image.url="https://readystack.dev/products/rancher"
