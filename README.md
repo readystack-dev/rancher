@@ -2,15 +2,17 @@
 
 **Stable, Open-source Releases, Automated** · [readystack.dev](https://readystack.dev)
 
-[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-readystack%2Francher-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/readystack/rancher) [![Docker pulls](https://img.shields.io/docker/pulls/readystack/rancher)](https://hub.docker.com/r/readystack/rancher)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-readystack%2Francher-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/readystack/rancher) [![Docker pulls](https://img.shields.io/docker/pulls/readystack/rancher)](https://hub.docker.com/r/readystack/rancher) [![Grade at release](https://img.shields.io/badge/grade%20at%20release-A%20%2894%25%29-2ea44f)](https://readystack.dev/products/rancher) [![Signed: cosign](https://img.shields.io/badge/signed-cosign-2ea44f)](https://readystack.dev/keys/cosign.pub) ![SBOM: SPDX](https://img.shields.io/badge/SBOM-SPDX-2ea44f) ![Provenance: SLSA v1](https://img.shields.io/badge/provenance-SLSA%20v1-2ea44f) ![Offline rebuild: verified](https://img.shields.io/badge/offline%20rebuild-verified-2ea44f)
 
 # Rancher: ReadyStack build kit
 
 The offline build kit for the Docker image `readystack/rancher:v2.16.0-CE-ubuntu24.04-r8`. It holds what the image is built from (upstream source, base images, toolchain, pinned dependencies) and the documents, so the image can be rebuilt with no network access (`docker build --network=none`).
 
 - Release: [v2.16.0-CE-ubuntu24.04-r8](https://github.com/readystack-dev/rancher/releases/tag/v2.16.0-CE-ubuntu24.04-r8)
-- Image: [`docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r8`](https://hub.docker.com/r/readystack/rancher/tags), manifest digest `sha256:de30495779452c3b419e09b596084068c35e1f5b2aa676a6e518b04ab1bc3a8c`
+- Image: [`docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r8`](https://hub.docker.com/r/readystack/rancher/tags), manifest digest `sha256:0aa2ce68fdcf2cb29add7f9a6f0c8f6c484700b70a31875328773cc0a83c160a`
 - Product page: https://readystack.dev/products/rancher
+- Source and build recipe: https://readystack.dev/products/rancher/recipe
+- Build trail: https://readystack.dev/products/rancher/trail/v2.16.0-CE-ubuntu24.04-r8
 - Defects: this repository's Issues (defects recorded from 25 November 2026 on) and https://readystack.dev/defects.html?product=rancher
 
 ## The image
@@ -26,6 +28,18 @@ Rancher is an open-source container management platform. It provisions and manag
 A typical use: A company runs Kubernetes clusters in its own data centre and with a cloud provider. From Rancher, administrators create and upgrade the clusters, apply the same access policies to every team, and see each cluster's health in one view, while developers deploy their applications through its web interface.
 
 From the upstream project's own description: https://github.com/rancher/rancher, https://ranchermanager.docs.rancher.com/getting-started/overview.
+
+## This release
+
+- Docker Scout policy grade at release: **A** (94%), graded 2026-12-24 with `docker scout policy` (CLI 1.26.0, docker-default configuration).
+  - Docker Scout counts 129 packages with copyleft licences (GPL, LGPL, MPL), all of them operating-system packages (it counts only packages whose licence it can read; the SBOM lists every component).
+- Signed with ReadyStack's release key (fingerprint `04daa92344a52dbc`): https://readystack.dev/keys/cosign.pub.
+- Runs as a non-root user (`rancher`).
+- Attestations on the image: an SPDX SBOM and SLSA provenance v1.
+- Rebuilt from this kit with network egress blocked on 2026-12-24; the rebuilt image digest is the published one.
+- Base: Ubuntu 24.04.
+
+The current grade, measured again every day, is on https://readystack.dev/products/rancher.
 
 Rancher is distributed under its upstream licence (Apache-2.0); the kit contains upstream's source under that licence, and each vendored component under its own.
 
