@@ -21,8 +21,8 @@
     "context": ".",
     "dockerfile": "Dockerfile.offline.pinned",
     "mtime_policy": "clamp",
-    "source_date_epoch": 1798106664,
-    "tree_hash": "sha256:eaa683bccd4e49c5fd586ac723ba6092863eef8e7477e5f481bc8cb55cf7e8a4"
+    "source_date_epoch": 1798567442,
+    "tree_hash": "sha256:9ccfe0e5ef51edf24a2f750398fe952a544ffe6f88aebcb597777e836e13e496"
   },
   "probe": {
     "http_path": "/healthz",
@@ -31,8 +31,8 @@
   },
   "schema": "readystack-rebuild-bundle/v0.1",
   "subject": {
-    "config_digest": "sha256:a7619ef5bb7f9252793215df890cb47cffb69adcf13640c0ccd5acf1c47bce78",
-    "image_manifest_digest": "sha256:0aa2ce68fdcf2cb29add7f9a6f0c8f6c484700b70a31875328773cc0a83c160a",
-    "name": "docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r8"
+    "config_digest": "sha256:fb4300441d258a31e75c16fbe799128ce4d433572e5d8a10c7a160e9a14b7851",
+    "image_manifest_digest": "sha256:0feb269f785c7cb4b1a7eefc602d5ada88606ce021868e215fc5330f9cbc6d03",
+    "name": "docker.io/readystack/rancher:v2.16.0-CE-ubuntu24.04-r9"
   }
 }
